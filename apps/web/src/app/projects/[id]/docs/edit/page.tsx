@@ -11,7 +11,7 @@ export default async function EditDoc({ params, searchParams }: { params: Promis
   const p = await loadProject(id);
   const doc = path ? await getDoc(p.id, path) : null;
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 md:px-6">
+    <main id="main" className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 md:px-6">
       {!p.localPath ? (
         <NeedsLink projectId={p.id} what="Docs" />
       ) : doc ? (

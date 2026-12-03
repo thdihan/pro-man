@@ -1,6 +1,8 @@
 "use server";
 
 import {
+  listProjects,
+  listSlices,
   connectFolder,
   createFeature,
   createProject,
@@ -220,4 +222,21 @@ export async function saveDocAction(id: string, _: ActionState, form: FormData):
   });
   if (r?.error) return r;
   redirect(`/projects/${id}/docs?path=${encodeURIComponent(path)}`);
+}
+
+/* ---------- command palette ---------- */
+
+export type PaletteData = {
+  projects: { id: string; name: string; prefix: string; status: string }[];
+  slices: { key: string; title: string; projectId: string; projectName: string; status: string }[];
+};
+
+export async function paletteDataAction(): Promise<PaletteData> {
+  const [projects, slices] = await Promise.all([listProjects(), listSlices()]);
+  return {
+    projects: projects.map(({ id, name, prefix, status }) => ({ id, name, prefix, status })),
+    slices: slices
+      .filter((s) => s.status !== "dropped")
+      .map((s) => ({ key: s.key, title: s.title, projectId: s.projectId, projectName: s.projectName, status: s.status })),
+  };
 }

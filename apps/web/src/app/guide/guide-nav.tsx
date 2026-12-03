@@ -31,7 +31,7 @@ export function GuideSidebar() {
               ) : (
                 <li key={p.href} className="flex h-7 items-center justify-between px-2 text-ink-tertiary">
                   <span className="truncate">{p.title}</span>
-                  <span className="text-[11px]">Soon</span>
+                  <span className="text-[12px]">Soon</span>
                 </li>
               ),
             )}

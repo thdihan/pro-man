@@ -108,6 +108,15 @@ function shots(todoId: string, recipeId: string): Shot[] {
       },
     },
     { name: "doc-edit", path: `/projects/${todoId}/docs/edit?path=${encodeURIComponent("features/task-lists.md")}` },
+    {
+      name: "command-palette",
+      path: "/",
+      prepare: async (p) => {
+        await p.keyboard.press("ControlOrMeta+k");
+        await p.getByRole("option").first().waitFor();
+        await p.waitForTimeout(250);
+      },
+    },
     { name: "deadlines", path: "/deadlines" },
     { name: "prompts", path: `/prompts?project=${todoId}` },
   ];

@@ -87,7 +87,7 @@ export function ReviewComments({
               </button>
               <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
                 <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span title={sev.hint} className={cx("rounded-xs border px-1 text-[11px] leading-4 font-medium", sev.className, c.done && "opacity-60")}>
+                  <span title={sev.hint} className={cx("rounded-xs border px-1 text-[12px] leading-4 font-medium", sev.className, c.done && "opacity-60")}>
                     {sev.label}
                   </span>
                   {c.location && <span className="font-mono text-[12px] break-all text-ink-subtle">{c.location}</span>}

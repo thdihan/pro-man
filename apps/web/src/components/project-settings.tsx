@@ -155,13 +155,9 @@ export function DeleteProjectForm({ id, prefix }: { id: string; prefix: string }
         </label>
         <div className="flex gap-2">
           <input id="confirm" name="confirm" autoComplete="off" className={cx(inputClass, "max-w-40 font-mono uppercase")} />
-          <button
-            type="submit"
-            disabled={pending}
-            className="inline-flex h-8 items-center rounded-md border border-danger/40 px-3 text-[13px] font-medium text-danger hover:bg-danger/10 disabled:opacity-60"
-          >
+          <Button type="submit" variant="danger" disabled={pending}>
             {pending ? "Deleting…" : "Delete project"}
-          </button>
+          </Button>
         </div>
       </div>
       <ActionMessage state={state} />

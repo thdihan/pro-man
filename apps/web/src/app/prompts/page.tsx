@@ -31,7 +31,7 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Prompts" actions={<HelpLink href="/guide/app/prompts" label="How prompts work" />} />
       <PageBody>
         <div className="max-w-5xl">
-          <p className="max-w-[68ch] text-[13px] leading-relaxed text-ink-subtle">
+          <p className="max-w-[62ch] text-[13px] leading-relaxed text-ink-subtle">
             ProMan doesn&apos;t talk to your agent; your agent drives ProMan when you prompt it. Copy a prompt, paste it into your agent, and replace
             the <mark className="rounded-xs bg-primary/15 px-0.5 text-primary-hover">…</mark> with your own words. Highlighted{" "}
             <mark className="rounded-xs bg-warning/15 px-0.5 text-warning">{"{slice}"}</mark> values are filled in on a slice&apos;s page.
@@ -59,7 +59,7 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
                       <li key={t.id} id={t.id} className="flex flex-col gap-2 rounded-lg border border-hairline bg-surface-1 p-4">
                         <div className="flex items-baseline justify-between gap-3">
                           <h3 className="text-[13px] font-medium text-ink">{t.title}</h3>
-                          <span className="font-mono text-[11px] text-ink-tertiary">{t.skill}</span>
+                          <span className="font-mono text-[12px] text-ink-tertiary">{t.skill}</span>
                         </div>
                         <p className="text-[12px] leading-relaxed text-ink-subtle">{t.when}</p>
                         <PromptBox className="mt-auto" label={t.title} text={fillPrompt(t.text, { prefix: selected?.prefix })} />

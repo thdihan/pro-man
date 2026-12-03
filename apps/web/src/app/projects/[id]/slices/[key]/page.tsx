@@ -141,7 +141,7 @@ export default async function SlicePage({ params }: { params: Promise<{ id: stri
                       {siblings.map((x) => (
                         <li key={x.key}>
                           <Link href={`/projects/${p.id}/slices/${x.key}`} className="flex items-center gap-2 rounded-md py-1 text-[13px] hover:text-ink">
-                            <span className="font-mono text-[11px] text-ink-subtle">{x.key}</span>
+                            <span className="font-mono text-[12px] text-ink-subtle">{x.key}</span>
                             <span className="min-w-0 flex-1 truncate text-ink-muted">{x.title}</span>
                             <SliceStatusChip status={x.status} />
                           </Link>

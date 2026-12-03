@@ -31,7 +31,7 @@ export default async function GlobalBoard({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Board" actions={<HelpLink href="/guide/app/board" label="How slices and the board work" />} />
-      <main className="flex w-full flex-1 flex-col gap-3 px-4 py-4 md:px-6">
+      <main id="main" className="flex w-full flex-1 flex-col gap-3 px-4 py-4 md:px-6">
         {all.length === 0 ? (
           <div className="max-w-2xl rounded-lg border border-hairline bg-surface-1">
             <Empty>No slices in any project yet. Slices appear here after a project's slice files are synced.</Empty>

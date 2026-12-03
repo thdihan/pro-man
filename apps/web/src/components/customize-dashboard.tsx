@@ -70,7 +70,7 @@ export function CustomizeDashboard({ widgets, layout }: { widgets: Meta[]; layou
                             key={s.value}
                             onClick={() => setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, size: s.value } : x)))}
                             aria-pressed={it.size === s.value}
-                            className={cx("h-6 px-1.5 text-[11px]", it.size === s.value ? "bg-surface-4 text-ink" : "text-ink-subtle hover:text-ink")}
+                            className={cx("h-6 px-1.5 text-[12px]", it.size === s.value ? "bg-surface-4 text-ink" : "text-ink-subtle hover:text-ink")}
                           >
                             {s.label}
                           </button>

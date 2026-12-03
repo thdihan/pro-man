@@ -48,7 +48,7 @@ function Box({ x, y, w, h, title, sub, mine = false, mono = false }: BoxProps) {
         {title}
       </text>
       {sub && (
-        <text x={cx} y={y + h / 2 + 13} textAnchor="middle" fill={C.subtle} fontSize={11} fontFamily={mono ? C.mono : C.font}>
+        <text x={cx} y={y + h / 2 + 13} textAnchor="middle" fill={C.subtle} fontSize={12} fontFamily={mono ? C.mono : C.font}>
           {sub}
         </text>
       )}
@@ -62,7 +62,7 @@ function Arrow({ d, marker, dashed }: { d: string; marker: string; dashed?: bool
 
 function Label({ x, y, children, anchor = "middle", mono }: { x: number; y: number; children: ReactNode; anchor?: "start" | "middle" | "end"; mono?: boolean }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fill={C.subtle} fontSize={11} fontFamily={mono ? C.mono : C.font}>
+    <text x={x} y={y} textAnchor={anchor} fill={C.subtle} fontSize={12} fontFamily={mono ? C.mono : C.font}>
       {children}
     </text>
   );
@@ -70,7 +70,7 @@ function Label({ x, y, children, anchor = "middle", mono }: { x: number; y: numb
 
 function Legend({ x, y }: { x: number; y: number }) {
   return (
-    <g fontFamily={C.font} fontSize={11} fill={C.subtle}>
+    <g fontFamily={C.font} fontSize={12} fill={C.subtle}>
       <rect x={x} y={y} width={18} height={11} rx={3} fill={C.surface} stroke={C.accent} strokeWidth={1.25} />
       <text x={x + 24} y={y + 9.5}>ProMan</text>
       <rect x={x + 80} y={y} width={18} height={11} rx={3} fill={C.canvas} stroke={C.hair} strokeDasharray="4 3" />
@@ -126,7 +126,7 @@ export function ArchitectureDiagram() {
       <Arrow d="M105,314 V396 H743 V368" marker={m} dashed />
       <Label x={420} y={389}>writes docs (project-mentor skill)</Label>
 
-      <g fontFamily={C.font} fontSize={11} fill={C.subtle}>
+      <g fontFamily={C.font} fontSize={12} fill={C.subtle}>
         <text x={105} y={340} textAnchor="middle">+ skills: proman-mcp,</text>
         <text x={105} y={354} textAnchor="middle">project-mentor</text>
       </g>
@@ -289,9 +289,9 @@ export function SyncFlowDiagram() {
       <Arrow d="M440,134 H462 V88 H486" marker={m} />
       <Arrow d="M440,134 H462 V184 H486" marker={m} />
 
-      <Box x={690} y={104} w={130} h={60} title="App" sub="Board · Docs · Dashboard" />
-      <Arrow d="M650,88 H668 V128 H686" marker={m} />
-      <Arrow d="M650,184 H668 V140 H686" marker={m} />
+      <Box x={680} y={104} w={146} h={60} title="App" sub="Board, docs, dashboard" />
+      <Arrow d="M650,88 H664 V128 H676" marker={m} />
+      <Arrow d="M650,184 H664 V140 H676" marker={m} />
     </Svg>
   );
 }
@@ -360,7 +360,7 @@ export function SkillsDiagram() {
       <text x={290} y={44} textAnchor="middle" fill={C.ink} fontSize={13} fontWeight={600} fontFamily={C.font}>
         Your agent
       </text>
-      <text x={290} y={60} textAnchor="middle" fill={C.subtle} fontSize={11} fontFamily={C.font}>
+      <text x={290} y={60} textAnchor="middle" fill={C.subtle} fontSize={12} fontFamily={C.font}>
         Claude Code, Codex, …
       </text>
       {skills.map((s, i) => (

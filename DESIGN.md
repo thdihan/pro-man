@@ -15,21 +15,21 @@ colors:
   ink: "#f7f8f8"
   ink-muted: "#d0d6e0"
   ink-subtle: "#8a8f98"
-  ink-tertiary: "#62666d"
+  ink-tertiary: "#7a7f87"   # ≥4.5:1 on canvas; it carries text
   primary: "#5e6ad2"
   primary-hover: "#828fff"
   on-primary: "#ffffff"
   focus-ring: "rgba(94,106,210,0.5)"
-  # semantic / status (text + 12% tinted background)
+  # semantic / status (chip text on a 14% tint of itself: each passes 4.5:1)
   status-idea: "#8a8f98"
   status-planning: "#a78bfa"
   status-ready: "#4cb3d4"
   status-in-development: "#f2c94c"
   status-in-review: "#f2994a"
   status-done: "#4cb782"
-  status-maintenance: "#5e6ad2"
-  status-on-hold: "#7d8189"
-  status-archived: "#6e6e78"
+  status-maintenance: "#8b93ee"
+  status-on-hold: "#868690"
+  status-archived: "#868690"
   danger: "#eb5757"
   warning: "#f2994a"
   success: "#4cb782"
@@ -44,10 +44,23 @@ colors-light:
   hairline-strong: "#d6d8dc"
   ink: "#0f1011"
   ink-muted: "#3c4149"
-  ink-subtle: "#6b6f76"
-  ink-tertiary: "#9a9ea6"
+  ink-subtle: "#5a5e66"
+  ink-tertiary: "#6f737a"
   primary: "#5e6ad2"
   primary-hover: "#4f5bc4"
+  # light status hues are darker so chip text keeps 4.5:1
+  status-idea: "#5f636b"
+  status-planning: "#6247d0"
+  status-ready: "#1a6f86"
+  status-in-development: "#7a6000"
+  status-in-review: "#9a520c"
+  status-done: "#18704a"
+  status-maintenance: "#4f5bc4"
+  status-on-hold: "#5f636b"
+  status-archived: "#5f636b"
+  danger: "#b83535"
+  warning: "#9a520c"
+  success: "#18704a"
 
 typography:
   fontSans: "Inter, -apple-system, system-ui, Segoe UI, Roboto, sans-serif"
@@ -82,8 +95,8 @@ Dark is the default; light theme uses the `colors-light` set with the same struc
 
 ## App shell
 
-- **Sidebar** (`surface-1`, right hairline): workspace switcher, nav (Dashboard, Projects, Features, Deadlines, Settings), pinned projects with status dot. Selected item = `surface-3` background + `ink`; others `ink-subtle`. Collapsible to icons.
-- **Top bar** (48px, `canvas`, bottom hairline): breadcrumb, ⌘K command palette trigger, "New project" primary button, theme toggle.
+- **Sidebar** (`surface-1`, right hairline): logo, Search (⌘K) button, nav (Dashboard, Projects, Board, Deadlines, Prompts), recent projects with status dot, Guide at the bottom. Selected item = `surface-3` background + `ink`; others `ink-subtle`. Below 768px it becomes a left drawer (`<dialog>`, 288px, 40px rows) opened from a menu button in the top bar.
+- **Top bar** (48px, solid `canvas`, bottom hairline): menu button (mobile), breadcrumb (hidden below 640px), title, page actions. Icon-only Sync below 640px.
 - **Content**: `canvas` background, 24px padding, max 1440px.
 
 ## Components
@@ -96,11 +109,13 @@ Dark is the default; light theme uses the `colors-light` set with the same struc
 - **Priority** — icon bars (low/med/high) in `ink-subtle`; `urgent` in `danger`.
 - **Deadline** — relative date ("in 3d"); overdue in `danger`, ≤3 days in `warning`.
 - **Progress bar** — 4px, track `surface-3`, fill status color.
-- **Buttons** — primary (`primary`/`on-primary`), secondary (`surface-2` + hairline), ghost (transparent, `ink-subtle` → `ink` on hover). 32px height, `rounded.md`, 0 12px padding.
+- **Buttons** — primary (`primary`/`on-primary`), secondary (`surface-2` + hairline), ghost (transparent, `ink-subtle` → `ink` on hover), danger (`danger` text + 40% `danger` border, 10% tint on hover; destructive confirms only). 32px height, `rounded.md`, 0 12px padding.
 - **Inputs** — `surface-1`, hairline, `rounded.md`, 32px; focus = 2px `focus-ring`.
 - **Kanban column** (project lifecycle board) — header: status chip + count; cards `surface-1`, `rounded.md`, 12px padding.
 - **Markdown reader** — `doc-*` typography, 72ch measure, left doc-tree (file list from `project-docs/`), right "On this page" outline; code blocks `surface-2` + mono; "Synced 2m ago · Sync" in header.
 - **Empty states** — one line of `ink-subtle` copy + one action. No illustrations.
+- **Command palette** — `<dialog>` 560px wide at 12vh, `surface-2`, `hairline-strong`, popover shadow; 48px search row, grouped results (group label caption in `ink-tertiary`), 36px rows, active row `surface-4`, shortcut keys as mono kbd tokens. Groups: Actions, Go to, Projects, Slices, Guide, Theme.
+- **Text floor** — nothing that carries meaning below 12px (mono IDs 11.5px); prose capped at 62ch.
 
 ## Charts
 

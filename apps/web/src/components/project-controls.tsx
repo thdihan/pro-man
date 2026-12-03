@@ -1,7 +1,7 @@
 "use client";
 
 import { PROJECT_STATUSES, SLICE_STATUSES, type ProjectStatus, type SliceStatus } from "@proman/core/schema-public";
-import { RefreshCw } from "lucide-react";
+import { ChevronDown, RefreshCw } from "lucide-react";
 import { useState, useTransition } from "react";
 import { setSliceStatusAction, setStatusAction, syncDocsAction } from "@/app/actions";
 import { PROJECT_STATUS_META, SLICE_STATUS_META } from "@/lib/status";
@@ -26,7 +26,7 @@ export function StatusSelect({ id, status }: { id: string; status: ProjectStatus
           </option>
         ))}
       </select>
-      <span aria-hidden className="pointer-events-none absolute right-2.5 text-[10px] text-ink-subtle">▼</span>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-2 size-3.5 text-ink-subtle" strokeWidth={2} />
     </label>
   );
 }
@@ -61,7 +61,7 @@ export function SyncButton({ id, linked }: { id: string; linked: boolean }) {
       )}
       <Button onClick={sync} disabled={pending || !linked} title={linked ? "Re-read project-docs/ from the linked folder" : "Link a local folder first"}>
         <RefreshCw className={cx("size-3.5", pending && "animate-spin")} strokeWidth={2} />
-        {pending ? "Syncing…" : "Sync docs"}
+        <span className="max-sm:sr-only">{pending ? "Syncing…" : "Sync docs"}</span>
       </Button>
     </div>
   );
@@ -99,7 +99,7 @@ export function SliceStatusSelect({ projectId, sliceKey, status }: { projectId: 
             </option>
           ))}
         </select>
-        <span aria-hidden className="pointer-events-none absolute right-2.5 text-[10px] text-ink-subtle">▼</span>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-2 size-3.5 text-ink-subtle" strokeWidth={2} />
       </label>
     </div>
   );

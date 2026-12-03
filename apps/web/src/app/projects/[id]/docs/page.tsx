@@ -61,11 +61,11 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
   const toc = doc ? outline(doc.content) : [];
 
   return (
-    <div className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_200px]">
+    <main id="main" className="mx-auto grid w-full max-w-[1440px] flex-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_200px]">
       <nav aria-label="Documents" className="lg:sticky lg:top-16 lg:max-h-[calc(100dvh-96px)] lg:self-start lg:overflow-y-auto">
         {groupByFolder(docs).map(([folder, items]) => (
           <div key={folder} className="mb-4">
-            <p className="px-2 pb-1 font-mono text-[11px] text-ink-tertiary">{folder ? `${folder}/` : `${DOCS_DIR}/`}</p>
+            <p className="px-2 pb-1 font-mono text-[12px] text-ink-tertiary">{folder ? `${folder}/` : `${DOCS_DIR}/`}</p>
             <ul>
               {items.map((d) => (
                 <li key={d.path}>
@@ -91,7 +91,7 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
         {doc ? (
           <>
             <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-[11px] text-ink-tertiary">
+              <p className="font-mono text-[12px] text-ink-tertiary">
                 {DOCS_DIR}/{doc.path} · updated {timeAgo(doc.updatedAt)}
               </p>
               {p.localPath && (
@@ -126,6 +126,6 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
           </ul>
         </nav>
       )}
-    </div>
+    </main>
   );
 }

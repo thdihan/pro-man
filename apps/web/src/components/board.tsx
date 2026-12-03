@@ -31,7 +31,7 @@ const PRIORITY_ICON: Record<Priority, { icon: typeof SignalLow; label: string; c
   urgent: { icon: TriangleAlert, label: "Urgent", className: "text-danger" },
 };
 
-export function Board({ slices: initial, showProject = false }: { slices: BoardSlice[]; showProject?: boolean }) {
+export function Board({ slices: initial, showProject = false, action }: { slices: BoardSlice[]; showProject?: boolean; action?: React.ReactNode }) {
   const [slices, setSlices] = useState(initial);
   const [feature, setFeature] = useState<string>("");
   const [over, setOver] = useState<SliceStatus | null>(null);
@@ -102,6 +102,7 @@ export function Board({ slices: initial, showProject = false }: { slices: BoardS
             {error}
           </p>
         )}
+        {action && <div className="ml-auto">{action}</div>}
       </div>
 
       <div className="-mx-4 flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-4 md:-mx-6 md:px-6">
@@ -156,7 +157,7 @@ function Card({ slice: s, showProject, onMove }: { slice: BoardSlice; showProjec
     >
       <div className="flex items-center gap-2">
         <IdToken>{s.key}</IdToken>
-        {showProject && <span className="truncate text-[11px] text-ink-tertiary">{s.projectPrefix}</span>}
+        {showProject && <span className="truncate text-[12px] text-ink-tertiary">{s.projectPrefix}</span>}
         <label className="relative ml-auto opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-within:opacity-100">
           <span className="sr-only">Move {s.key} to</span>
           <select

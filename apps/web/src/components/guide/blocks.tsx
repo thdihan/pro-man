@@ -26,7 +26,7 @@ export function Callout({ type = "note", title, children }: { type?: keyof typeo
   const c = CALLOUT[type];
   const Icon = c.icon;
   return (
-    <aside className="guide-callout" style={{ borderLeftColor: c.color }}>
+    <aside className="guide-callout" style={{ "--callout": c.color } as React.CSSProperties}>
       <p className="guide-callout-title">
         <Icon className="size-4" style={{ color: c.color }} strokeWidth={2} aria-hidden />
         {title ?? c.label}
@@ -66,7 +66,12 @@ export function Screenshot({ name, alt, caption, className }: { name: string; al
 export function Figure({ children, caption }: { children: ReactNode; caption?: ReactNode }) {
   return (
     <figure className="guide-figure guide-diagram">
-      <div className="overflow-x-auto">{children}</div>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Diagram, scrolls sideways on small screens">
+        {children}
+      </div>
+      <p className="guide-scroll-hint" aria-hidden>
+        Swipe sideways to see the whole diagram
+      </p>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );

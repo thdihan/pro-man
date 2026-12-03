@@ -13,7 +13,7 @@ export default async function ProjectBoard({ params }: { params: Promise<{ id: s
   const slices = await listSlices({ projectId: p.id });
 
   return (
-    <main className="flex w-full flex-1 flex-col px-4 py-4 md:px-6">
+    <main id="main" className="flex w-full flex-1 flex-col px-4 py-4 md:px-6">
       {slices.length === 0 ? (
         <div className="max-w-2xl rounded-lg border border-hairline bg-surface-1">
           <Empty
@@ -33,16 +33,16 @@ export default async function ProjectBoard({ params }: { params: Promise<{ id: s
           </Empty>
         </div>
       ) : (
-        <>
-          {p.localPath && (
-            <div className="mb-3 flex justify-end">
+        <Board
+          slices={slices.map(toBoardSlice)}
+          action={
+            p.localPath && (
               <Link href={`/projects/${p.id}/slices/new`} className={buttonClass("secondary")}>
                 <Plus className="size-3.5" strokeWidth={2} /> New slice
               </Link>
-            </div>
-          )}
-          <Board slices={slices.map(toBoardSlice)} />
-        </>
+            )
+          }
+        />
       )}
     </main>
   );

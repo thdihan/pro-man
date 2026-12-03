@@ -31,6 +31,7 @@ export const GUIDE_NAV: GuideSection[] = [
     title: "Using the app",
     pages: [
       { href: "/guide/app/dashboard", title: "Dashboard & widgets", ready: true },
+      { href: "/guide/app/search", title: "Search & shortcuts", ready: true },
       { href: "/guide/app/projects", title: "Creating projects", ready: true },
       { href: "/guide/app/project-page", title: "The project page", ready: true },
       { href: "/guide/app/settings", title: "Project settings", ready: true },

@@ -9,9 +9,10 @@ const btn = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
   secondary: "bg-surface-2 text-ink border border-hairline hover:bg-surface-3 hover:border-hairline-strong",
   ghost: "text-ink-subtle hover:text-ink hover:bg-surface-2",
+  danger: "border border-danger/40 text-danger hover:bg-danger/10",
 };
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 export function buttonClass(variant: ButtonVariant = "secondary", extra?: string) {
   return cx(btn.base, btn[variant], extra);
