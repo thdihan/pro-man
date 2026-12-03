@@ -1,0 +1,37 @@
+export const metadata = { title: "Where data lives" };
+
+# Where data lives
+
+ProMan keeps two kinds of data in two places.
+
+| What | Where | Source of truth? |
+|---|---|---|
+| Docs, features, slices, reviews | `project-docs/` in each repo | **Yes.** Commit them like code. |
+| Projects, their links to folders, dashboard layout | `~/.proman/proman.db` | Yes, for these |
+| ProMan's copy of your docs, features, slices and reviews | `~/.proman/proman.db` | No. Rebuilt by every sync. |
+
+Nothing leaves your computer. There's no account and no server.
+
+## The database
+
+One SQLite file, by default `~/.proman/proman.db`. The web app and the MCP server both use it, so a change made by your agent shows up in the app on the next page load, and the other way round.
+
+To use a different file, set `PROMAN_DB` for **both** the app and the MCP server:
+
+```bash
+PROMAN_DB=~/proman-test.db pnpm dev
+```
+
+For the MCP server, add the same variable to its entry in your agent's MCP config.
+
+## Upgrades
+
+When a new ProMan version needs a database change, it upgrades the file by itself on startup. If the change affects synced data, it's cleared and the next sync rebuilds it from your repos. Restart `pnpm dev` after updating so the upgrade runs.
+
+## Backups
+
+Copy `~/.proman/proman.db` (with ProMan stopped) to back up your projects list and dashboard layout. Your docs are already backed up wherever your repos are.
+
+## Starting over
+
+Deleting `proman.db` removes your projects, their folder links and your dashboard layout. Your docs are untouched: create the projects again, connect each repo (`/proman-mcp check initial setup`), sync, and everything else comes back from the files.

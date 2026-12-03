@@ -75,7 +75,7 @@ function shots(todoId: string, recipeId: string): Shot[] {
     },
     { name: "project-idea", path: `/projects/${recipeId}` },
     { name: "project-overview", path: `/projects/${todoId}` },
-    { name: "project-docs", path: `/projects/${todoId}/docs?path=${encodeURIComponent("features/TODO-2-task-lists.md")}` },
+    { name: "project-docs", path: `/projects/${todoId}/docs?path=${encodeURIComponent("features/task-lists.md")}` },
     {
       name: "project-synced",
       path: `/projects/${todoId}/docs`,
@@ -85,8 +85,31 @@ function shots(todoId: string, recipeId: string): Shot[] {
       },
     },
     { name: "project-features", path: `/projects/${todoId}/features` },
-    { name: "features", path: "/features" },
+    { name: "board", path: `/projects/${todoId}/board` },
+    { name: "board-global", path: "/board" },
+    { name: "slice", path: `/projects/${todoId}/slices/TODO-3` },
+    {
+      name: "slice-review",
+      path: `/projects/${todoId}/slices/TODO-6`,
+      prepare: async (p) => {
+        await p.locator("#reviews").scrollIntoViewIfNeeded();
+        await p.evaluate(() => document.querySelector("#reviews")?.scrollIntoView({ block: "start" }));
+      },
+    },
+    { name: "project-settings", path: `/projects/${todoId}/settings` },
+    {
+      name: "new-slice",
+      path: `/projects/${todoId}/slices/new?feature=task-lists`,
+      prepare: async (p) => {
+        await p.getByLabel("Title").fill("Archive a list");
+        await p.getByLabel("Goal").fill("Users can archive a list they no longer need and restore it later.");
+        await p.getByLabel("Instructions").fill("Add an archived_at column to lists\nHide archived lists from the sidebar\nAdd an Archived view with Restore");
+        await p.getByLabel("Acceptance criteria").fill("Archived lists disappear from the sidebar\nRestoring brings the list back with its tasks");
+      },
+    },
+    { name: "doc-edit", path: `/projects/${todoId}/docs/edit?path=${encodeURIComponent("features/task-lists.md")}` },
     { name: "deadlines", path: "/deadlines" },
+    { name: "prompts", path: `/prompts?project=${todoId}` },
   ];
 }
 

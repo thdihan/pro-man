@@ -1,0 +1,36 @@
+export const metadata = { title: "Creating projects" };
+
+# Creating projects
+
+## The project list
+
+**Projects** in the sidebar lists every project with its prefix, status and last update. The filters across the top narrow it to **All**, **Active** (Planning through In review) or a single status; each shows how many projects it holds.
+
+<Screenshot name="projects" alt="Projects list with filter tabs for All, Active and each status, and a table of projects with prefix, status and last update." />
+
+## Create a project
+
+<Steps>
+  <Step title="Click New project">
+  It's at the top right of the dashboard and the project list.
+  </Step>
+  <Step title="Name it and choose a prefix">
+
+  The prefix is suggested from the name; change it if you like. It must be 2–8 characters, start with a letter, and be unique. It becomes the start of every slice ID (`TODO-1`), and it can't be changed later. See [Projects & prefixes](/guide/concepts/projects).
+
+  </Step>
+  <Step title="Add the idea (optional)">
+  A line or a page, in Markdown. You can leave it empty and add it later from the project's Overview.
+  </Step>
+  <Step title="Create">
+  <Result>The project opens in the **Idea** status, with a Next step card telling you to connect a repo.</Result>
+  </Step>
+</Steps>
+
+<Screenshot name="new-project" alt="New project form with Name, Prefix and Initial idea fields." />
+
+Your agent can create projects too: `create a project called Recipe Box with prefix RB`.
+
+## Then
+
+Open the repo in your agent and connect it ([Connect your agent](/guide/connect-mcp)), or follow [Your first project](/guide/first-project) for the whole flow.

@@ -1,9 +1,9 @@
 import { DOCS_DIR, getDoc, listDocs } from "@proman/core";
-import { FileText } from "lucide-react";
+import { FileText, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { Markdown } from "@/components/markdown";
 import { PageBody } from "@/components/page-header";
-import { cx, Empty } from "@/components/ui";
+import { buttonClass, cx, Empty } from "@/components/ui";
 import { loadProject } from "@/lib/project";
 import { timeAgo } from "@/lib/status";
 
@@ -39,7 +39,17 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
       <PageBody>
         <div className="rounded-lg border border-hairline bg-surface-1">
           <Empty>
-            No docs synced yet. {p.localPath ? <>Press <span className="text-ink">Sync docs</span> to read <span className="font-mono">{DOCS_DIR}/</span>.</> : "Link a local folder first (see Overview)."}
+            No docs synced yet.{" "}
+            {p.localPath ? (
+              <>
+                Press <span className="text-ink">Sync docs</span> to read <span className="font-mono">{DOCS_DIR}/</span>, or create the standard files in{" "}
+                <Link href={`/projects/${p.id}/settings`} className="text-ink underline">Settings</Link>.
+              </>
+            ) : (
+              <>
+                <Link href={`/projects/${p.id}/settings`} className="text-ink underline">Link a local folder</Link> first.
+              </>
+            )}
           </Empty>
         </div>
       </PageBody>
@@ -80,9 +90,21 @@ export default async function DocsPage({ params, searchParams }: { params: Promi
       <article className="min-w-0 rounded-lg border border-hairline bg-surface-1 px-6 py-6 md:px-10 md:py-8">
         {doc ? (
           <>
-            <p className="mb-6 font-mono text-[11px] text-ink-tertiary">
-              {DOCS_DIR}/{doc.path} · updated {timeAgo(doc.updatedAt)}
-            </p>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-[11px] text-ink-tertiary">
+                {DOCS_DIR}/{doc.path} · updated {timeAgo(doc.updatedAt)}
+              </p>
+              {p.localPath && (
+                <div className="flex items-center gap-1">
+                  <Link href={`/projects/${p.id}/docs/new`} className={buttonClass("ghost")}>
+                    <Plus className="size-3.5" strokeWidth={2} /> New doc
+                  </Link>
+                  <Link href={`/projects/${p.id}/docs/edit?path=${encodeURIComponent(doc.path)}`} className={buttonClass("secondary")}>
+                    <Pencil className="size-3.5" strokeWidth={2} /> Edit
+                  </Link>
+                </div>
+              )}
+            </div>
             <Markdown source={doc.content} projectId={p.id} docPath={doc.path} />
           </>
         ) : (

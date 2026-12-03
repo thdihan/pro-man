@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "./db.ts";
 import { listProjects } from "./projects.ts";
-import { listFeatures } from "./sync.ts";
+import { listReviews } from "./reviews.ts";
+import { listFeatures, listSlices } from "./slices.ts";
 import { settings, type ProjectStatus } from "./schema.ts";
 
 const ACTIVE: ProjectStatus[] = ["planning", "ready", "in_development", "in_review"];
@@ -19,25 +20,57 @@ export async function dashboardStats() {
   };
 }
 
-export async function inProgressFeatures(limit = 12) {
-  const rows = await listFeatures();
+export async function inProgressSlices(limit = 12) {
+  const rows = await listSlices();
+  const active = ["in_progress", "in_review", "changes_requested"];
   return rows
-    .filter((f) => f.status === "in_progress" || f.status === "in_review")
+    .filter((s) => active.includes(s.status))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, limit);
 }
 
-export type Deadline = { kind: "project" | "feature"; key: string; title: string; due: string; projectId: string; status: string };
+/** Latest review round per slice, newest first (open ones first). */
+export async function recentReviews(limit = 8) {
+  const rows = await listReviews();
+  const latest = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    const k = `${r.projectId}:${r.sliceKey}`;
+    const prev = latest.get(k);
+    if (!prev || r.round > prev.round) latest.set(k, r);
+  }
+  return [...latest.values()]
+    .sort((a, b) => Number(a.resolved) - Number(b.resolved) || (b.date ?? b.updatedAt).localeCompare(a.date ?? a.updatedAt))
+    .slice(0, limit);
+}
+
+export type Deadline = {
+  kind: "project" | "feature" | "slice";
+  key: string;
+  title: string;
+  due: string;
+  projectId: string;
+  href: string;
+};
 
 export async function upcomingDeadlines(limit = 10): Promise<Deadline[]> {
-  const [projects, features] = await Promise.all([listProjects(), listFeatures()]);
+  const [projects, features, slices] = await Promise.all([listProjects(), listFeatures(), listSlices()]);
   const items: Deadline[] = [
     ...projects
       .filter((p) => p.dueDate && !["done", "archived", "maintenance"].includes(p.status))
-      .map((p) => ({ kind: "project" as const, key: p.prefix, title: p.name, due: p.dueDate!, projectId: p.id, status: p.status })),
+      .map((p) => ({ kind: "project" as const, key: p.prefix, title: p.name, due: p.dueDate!, projectId: p.id, href: `/projects/${p.id}` })),
     ...features
-      .filter((f) => f.due && f.status !== "done" && f.status !== "dropped")
-      .map((f) => ({ kind: "feature" as const, key: f.key, title: f.title, due: f.due!, projectId: f.projectId, status: f.status })),
+      .filter((f) => f.due && f.state !== "done")
+      .map((f) => ({
+        kind: "feature" as const,
+        key: f.slug,
+        title: f.title,
+        due: f.due!,
+        projectId: f.projectId,
+        href: `/projects/${f.projectId}/docs?path=${encodeURIComponent(f.docPath)}`,
+      })),
+    ...slices
+      .filter((s) => s.due && s.status !== "done" && s.status !== "dropped")
+      .map((s) => ({ kind: "slice" as const, key: s.key, title: s.title, due: s.due!, projectId: s.projectId, href: `/projects/${s.projectId}/slices/${s.key}` })),
   ];
   return items.sort((a, b) => a.due.localeCompare(b.due)).slice(0, limit);
 }

@@ -1,14 +1,17 @@
 import {
   dashboardStats,
-  inProgressFeatures,
+  inProgressSlices,
   listProjects,
+  projectNextSteps,
+  recentReviews,
   PROJECT_STATUSES,
   upcomingDeadlines,
 } from "@proman/core";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Due, FeatureStatusChip, ProjectStatusChip } from "@/components/status";
-import { buttonClass, Card, Empty, IdToken } from "@/components/ui";
+import { PromptBox } from "@/components/prompt-box";
+import { Due, ProjectStatusChip, SliceStatusChip, VerdictChip } from "@/components/status";
+import { buttonClass, Card, Chip, Empty, IdToken } from "@/components/ui";
 import { PROJECT_STATUS_META, timeAgo } from "@/lib/status";
 
 /**
@@ -81,24 +84,24 @@ async function StatusBreakdown() {
 }
 
 async function InProgress() {
-  const rows = await inProgressFeatures();
+  const rows = await inProgressSlices();
   return (
-    <Card title="Features in progress" action={<Link href="/features" className="text-[12px] text-ink-subtle hover:text-ink">View all</Link>}>
+    <Card title="Slices in progress" action={<Link href="/board" className="text-[12px] text-ink-subtle hover:text-ink">Board</Link>}>
       {rows.length === 0 ? (
-        <Empty>Nothing in progress. Features appear here when a synced feature doc has status in_progress or in_review.</Empty>
+        <Empty>Nothing in progress. Slices show up here while they are in progress, in review or have changes requested.</Empty>
       ) : (
         <ul>
-          {rows.map((f) => (
-            <li key={f.id} className="border-b border-hairline last:border-0">
+          {rows.map((s) => (
+            <li key={`${s.projectId}:${s.key}`} className="border-b border-hairline last:border-0">
               <Link
-                href={`/projects/${f.projectId}/docs?path=${encodeURIComponent(f.docPath ?? "")}`}
+                href={`/projects/${s.projectId}/slices/${s.key}`}
                 className="flex h-10 items-center gap-3 px-4 text-[13px] transition-colors duration-150 hover:bg-surface-2"
               >
-                <IdToken>{f.key}</IdToken>
-                <span className="min-w-0 flex-1 truncate text-ink">{f.title}</span>
-                <span className="hidden truncate text-ink-subtle sm:inline">{f.projectName}</span>
-                {f.due && <Due due={f.due} />}
-                <FeatureStatusChip status={f.status} />
+                <IdToken>{s.key}</IdToken>
+                <span className="min-w-0 flex-1 truncate text-ink">{s.title}</span>
+                <span className="hidden truncate text-ink-subtle sm:inline">{s.projectName}</span>
+                {s.due && <Due due={s.due} />}
+                <SliceStatusChip status={s.status} />
               </Link>
             </li>
           ))}
@@ -113,18 +116,77 @@ async function Deadlines() {
   return (
     <Card title="Upcoming deadlines" action={<Link href="/deadlines" className="text-[12px] text-ink-subtle hover:text-ink">View all</Link>}>
       {rows.length === 0 ? (
-        <Empty>No deadlines. Add `due:` to a feature doc or set a project due date.</Empty>
+        <Empty>No deadlines. Add `due:` to a slice or feature doc, or set a project deadline.</Empty>
       ) : (
         <ul>
           {rows.map((d) => (
             <li key={`${d.kind}-${d.key}`} className="border-b border-hairline last:border-0">
-              <Link href={`/projects/${d.projectId}`} className="flex h-10 items-center gap-3 px-4 text-[13px] hover:bg-surface-2">
+              <Link href={d.href} className="flex h-10 items-center gap-3 px-4 text-[13px] hover:bg-surface-2">
                 <IdToken>{d.key}</IdToken>
                 <span className="min-w-0 flex-1 truncate">{d.title}</span>
                 <Due due={d.due} />
               </Link>
             </li>
           ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+async function NextSteps() {
+  const active = (await listProjects()).filter((p) => ["planning", "ready", "in_development", "in_review", "idea"].includes(p.status)).slice(0, 4);
+  const rows = (await Promise.all(active.map(async (p) => ({ p, step: (await projectNextSteps(p.id, 1))[0] })))).filter((r) => r.step);
+  return (
+    <Card title="Next steps" action={<Link href="/prompts" className="text-[12px] text-ink-subtle hover:text-ink">Prompts</Link>}>
+      {rows.length === 0 ? (
+        <Empty>Nothing to suggest yet. Create a project to get a next-step prompt for it.</Empty>
+      ) : (
+        <ul>
+          {rows.map(({ p, step }) => (
+            <li key={p.id} className="border-b border-hairline px-4 py-3 last:border-0">
+              <div className="mb-1.5 flex items-baseline gap-2 text-[13px]">
+                <Link href={`/projects/${p.id}`} className="font-medium text-ink hover:underline">
+                  {p.name}
+                </Link>
+                <span className="min-w-0 truncate text-[12px] text-ink-subtle">{step!.title}</span>
+              </div>
+              <PromptBox label={`${p.name}: ${step!.title}`} text={step!.prompt} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
+async function RecentReviews() {
+  const rows = await recentReviews(6);
+  return (
+    <Card title="Reviews">
+      {rows.length === 0 ? (
+        <Empty>No reviews yet. After you commit a slice, project-mentor reviews it and the result shows here.</Empty>
+      ) : (
+        <ul>
+          {rows.map((r) => {
+            const blocking = r.mustOpen + r.shouldOpen;
+            return (
+              <li key={`${r.projectId}:${r.sliceKey}`} className="border-b border-hairline last:border-0">
+                <Link
+                  href={`/projects/${r.projectId}/slices/${r.sliceKey}#reviews`}
+                  className="flex h-10 items-center gap-3 px-4 text-[13px] transition-colors duration-150 hover:bg-surface-2"
+                >
+                  <IdToken>{r.sliceKey}</IdToken>
+                  <span className="min-w-0 flex-1 truncate text-ink">{r.sliceTitle ?? r.sliceKey}</span>
+                  {blocking > 0 ? (
+                    <Chip color={r.mustOpen ? "var(--danger)" : "var(--warning)"} label={`${blocking} open`} />
+                  ) : (
+                    <VerdictChip verdict={r.verdict} />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </Card>
@@ -157,15 +219,17 @@ async function RecentProjects() {
 async function PrReviews() {
   return (
     <Card title="PR reviews">
-      <Empty>GitHub integration arrives in milestone M5. Recent review requests will show here.</Empty>
+      <Empty>GitHub integration arrives in milestone M10. Recent review requests will show here.</Empty>
     </Card>
   );
 }
 
 export const WIDGETS: WidgetDef[] = [
   { id: "overview", title: "Overview", description: "Totals: projects, ongoing, done, ideas", defaultSize: "full", render: Overview },
-  { id: "in-progress", title: "Features in progress", description: "Features being built across projects", defaultSize: "lg", render: InProgress },
-  { id: "deadlines", title: "Upcoming deadlines", description: "Nearest project and feature due dates", defaultSize: "md", render: Deadlines },
+  { id: "in-progress", title: "Slices in progress", description: "Slices being built or reviewed across projects", defaultSize: "lg", render: InProgress },
+  { id: "deadlines", title: "Upcoming deadlines", description: "Nearest project, feature and slice due dates", defaultSize: "md", render: Deadlines },
+  { id: "next-steps", title: "Next steps", description: "A copyable prompt for each active project's next step", defaultSize: "md", render: NextSteps },
+  { id: "reviews", title: "Reviews", description: "Latest review of each slice; open ones first", defaultSize: "md", render: RecentReviews },
   { id: "recent", title: "Recently updated", description: "Projects with the latest activity", defaultSize: "md", render: RecentProjects },
   { id: "status", title: "Projects by status", description: "Lifecycle distribution", defaultSize: "md", render: StatusBreakdown },
   { id: "pr-reviews", title: "PR reviews", description: "Pull requests awaiting your review", defaultSize: "md", render: PrReviews },

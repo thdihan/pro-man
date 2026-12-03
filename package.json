@@ -9,7 +9,8 @@
     "build": "pnpm --filter @proman/web build",
     "mcp": "pnpm --filter @proman/mcp start",
     "typecheck": "pnpm -r typecheck",
-    "screenshots": "pnpm --filter @proman/screenshots shots"
+    "screenshots": "pnpm --filter @proman/screenshots shots",
+    "demo": "pnpm --filter @proman/screenshots demo --"
   },
   "devDependencies": {
     "typescript": "6.0.3",

@@ -4,6 +4,10 @@ export const metadata = { title: "Connect your agent" };
 
 ProMan's MCP server lets your AI agent work with your projects: create them, link them to a folder, sync their docs and update their status. This page connects it to Claude Code, Antigravity, or any other client that supports MCP (Model Context Protocol).
 
+<Callout type="note" title="Optional">
+Connecting an agent is optional. Without one, you can link folders, create docs, features and slices, and do everything else from the app. See [Using ProMan without an agent](/guide/app/manual).
+</Callout>
+
 ## Find the server path
 
 Your agent starts the server with Node.js. It needs the **absolute path** to the launcher inside your ProMan folder:
@@ -98,7 +102,7 @@ The agent replies with something like:
 ```json
 {
   "ok": true,
-  "version": "0.1.0",
+  "version": "0.4.0",
   "database": "/Users/you/.proman/proman.db",
   "tools": ["proman_health", "proman_list_projects", "…"]
 }
@@ -139,7 +143,7 @@ The agent then runs a short, fixed sequence. Running it again is always safe: it
 5. **Verify.** ProMan checks the folder and reports a checklist, which the agent shows you:
 
    ```text
-   ✅ MCP connected (ProMan v0.1.0)
+   ✅ MCP connected (ProMan v0.4.0)
    ✅ Project: Todo App (TODO · prj_8f2kq0x1ab)
    ✅ Linked: ~/Developer/todo-app
    ✅ project-docs/README.md found

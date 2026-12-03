@@ -1,0 +1,40 @@
+export const metadata = { title: "Prompts" };
+
+# Prompts
+
+ProMan never talks to your AI agent directly. Your agent drives ProMan (through the MCP server) when **you** prompt it. To make that easy, ProMan offers a ready-made prompt at every step: copy it, paste it into your agent, and fill in anything marked **…**.
+
+<Screenshot name="prompts" alt="Prompts page listing prompt templates grouped into Connect, Plan, Build, Review, Ship and Learn, each with a copy button; the Todo App project is selected so its prefix is filled in." caption="The Prompts page with the Todo App selected: TODO is filled in everywhere." />
+
+## Where you'll find them
+
+| Place | What it shows |
+|---|---|
+| **Next step** card on a project's Overview | The most useful prompt right now, with a sentence on why, plus one or two alternatives. |
+| **Next steps** widget on the dashboard | The next step of each active project. |
+| **Prompts** card on a slice page | Prompts for that slice, chosen by its status: *start* for a slice to do, *request review* while in progress, *review my fixes* when changes are requested, *push* once approved. |
+| **Prompts** in the sidebar | Every template, grouped by step. Pick a project to fill in its prefix. |
+
+In a prompt, <mark>{"{slice}"}</mark>-style values are filled in for you from the page you're on; **…** is where you add your own words, such as your idea or what you're stuck on.
+
+<Screenshot name="project-overview" alt="Project overview with a Next step card at the top of the right column showing a reason and a copyable prompt." />
+
+## How the next step is chosen
+
+ProMan looks at the project in this order and suggests the first thing that applies:
+
+1. **Not connected** → connect the repo.
+2. **No docs** → write the project docs (or sync them, if they exist).
+3. **No slices** → check the docs, then plan the slices.
+4. **A slice has changes requested** → fix the comments and ask for the next review round.
+5. **A slice is in review** → request the review, or push it once it's approved.
+6. **A slice is in progress** → request a review when it's committed; ask learning-mentor if you're stuck.
+7. **Slices to do** → start the next one in plan order.
+8. **Every slice done** → move the project forward or plan the next round.
+
+Projects that are on hold or archived get no suggestions. Your agent can ask for the same suggestions with `proman_next_step`.
+
+## All prompts
+
+<PromptList />
+

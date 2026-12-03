@@ -22,6 +22,18 @@ pnpm dev
 
 Data lives in `~/.proman/proman.db` (override with `PROMAN_DB=/path/to.db`). The web app and MCP server share it.
 
+## Try it with demo data
+
+```bash
+pnpm demo
+```
+
+Adds two projects to your database: **Demo: Todo App** (`DEMO`, linked to `~/.proman/demo/todo-app` with docs, slices and reviews) and **Demo: Recipe Box** (`RECIPE`, an idea with an empty folder for trying the manual setup). `pnpm demo --reset` replaces them; `--dir <path>` puts the files elsewhere.
+
+## Without an agent
+
+The agent and MCP server are optional. A project's **Settings** tab links a folder, writes `.proman.json` and creates the `project-docs/` skeleton; **New feature**, **New slice** and the doc editor write the Markdown files for you. See `/guide/app/manual`.
+
 ## Connect the MCP server to an agent
 
 Claude Code (user scope, available in every repo):
@@ -47,11 +59,11 @@ Then link the skills (see [skills/README.md](skills/README.md)) and, inside a pr
 
 ## MCP tools
 
-`proman_health` · `proman_list_projects` · `proman_get_project` · `proman_create_project` · `proman_set_project_status` · `proman_link_project` · `proman_verify_link` · `proman_sync_docs` · `proman_list_features` · `proman_next_feature_id`
+`proman_health` · `proman_list_projects` · `proman_get_project` · `proman_create_project` · `proman_set_project_status` · `proman_link_project` · `proman_verify_link` · `proman_sync_docs` · `proman_list_features` · `proman_list_slices` · `proman_get_slice` · `proman_next_slice_id` · `proman_set_slice_status` · `proman_list_reviews` · `proman_set_review_comment` · `proman_next_step`
 
 ## Docs convention
 
-Each project repo keeps its docs in `project-docs/` (entry point `project-docs/README.md`, features in `project-docs/features/<PREFIX>-<n>-<slug>.md` with front-matter). Details: [skills/proman-mcp/references/docs-convention.md](skills/proman-mcp/references/docs-convention.md).
+Each project repo keeps its docs in `project-docs/` (entry point `project-docs/README.md`, features in `project-docs/features/<slug>.md`, slices (board cards) in `project-docs/slices/<PREFIX>-<n>-<slug>.md`, review rounds in `project-docs/reviews/<slice>-review-<n>.md`, all with front-matter). Details: [skills/proman-mcp/references/docs-convention.md](skills/proman-mcp/references/docs-convention.md).
 
 ## Adding a dashboard widget
 

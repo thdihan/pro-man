@@ -10,6 +10,10 @@ Before you start, make sure you have:
 - Your agent connected ([Connect your agent](/guide/connect-mcp))
 - The skills installed ([Install the skills](/guide/install-skills))
 
+<Callout type="tip" title="No agent?">
+Everything below can also be done with buttons in the app. See [Using ProMan without an agent](/guide/app/manual).
+</Callout>
+
 <Callout type="note" title="About the screenshots">
 The screenshots come from a demo workspace with a few extra projects, so your screen will have less in it.
 </Callout>
@@ -84,54 +88,72 @@ ProMan reads docs from a folder called `project-docs/` inside your project's rep
   The agent links the folder, writes `project-docs/.proman.json`, and reports:
 
   ```text
-  ✅ MCP connected (ProMan v0.1.0)
+  ✅ MCP connected (ProMan v0.4.0)
   ✅ Project: Todo App (TODO · prj_…)
   ✅ Linked: ~/Developer/todo-app
   ✅ project-docs/README.md found
-  ⚠️ features/ is empty
+  ⚠️ project-docs/features/ missing
+  ⚠️ project-docs/slices/ missing
   → Ready.
   ```
 
   </Result>
 
-  Commit `project-docs/.proman.json` so the link survives a fresh clone. Want to know what happened behind the scenes? See [the connect handshake](/guide/connect-mcp#what-happens-when-you-connect-a-project).
+  Commit `project-docs/.proman.json` so the link survives a fresh clone.
+
+  Without an agent: open the project's **Settings** tab, paste the repo's path and press **Link folder**. See [Project settings](/guide/app/settings#local-folder). Want to know what happened behind the scenes? See [the connect handshake](/guide/connect-mcp#what-happens-when-you-connect-a-project).
 
   </Step>
 </Steps>
 
-## 4. Add features
+## 4. Plan features and slices
 
-A feature is one Markdown file in `project-docs/features/`, named `<ID>-<short-name>.md`, with front-matter at the top that ProMan reads:
+ProMan tracks work at two levels:
+
+- A **feature** is a capability, described in one doc: `project-docs/features/<slug>.md` (for example `features/task-lists.md`). It says *what* and *why*.
+- A **slice** is one unit of work toward a feature, small enough to build, commit and review in one go. Each slice is a file in `project-docs/slices/`, gets an ID from your prefix (`TODO-3`), and appears as a card on the project's **Board**.
+
+A slice file looks like this. The front-matter at the top is what ProMan reads:
 
 ```markdown
 ---
-id: TODO-2
-title: Task lists
-status: in_progress    # backlog | planned | in_progress | in_review | done | dropped
-priority: high         # low | medium | high | urgent
-due: 2026-12-06        # optional, shows up under Deadlines
+id: TODO-3
+title: Drag to reorder lists
+feature: task-lists     # the feature doc this slice belongs to
+status: todo            # backlog | todo | in_progress | in_review | changes_requested | done
+priority: high          # low | medium | high | urgent
+due: 2026-12-06         # optional, shows up under Deadlines
 ---
 
-# Task lists
+# Drag to reorder lists
 
-Create, rename, reorder and delete lists.
+## Goal
+Users can drag lists into a new order that persists.
+
+## Instructions
+1. Add a position column to lists
+2. Save the new order in one request
+
+## Acceptance criteria
+- [ ] Lists can be dragged to a new position
+- [ ] Order persists after reload
 ```
 
 <Steps>
-  <Step title="Ask the agent to add one">
+  <Step title="Ask project-mentor to plan the work">
 
   ```text
-  add a feature: task lists, high priority, due Friday
+  /project-mentor make TODO ready for development: write the development plan and slices
   ```
 
-  The agent reserves the next free ID with `proman_next_feature_id`, writes the file and syncs. You can also write the file yourself; just keep the `id` unique.
+  It writes the feature docs, a development plan (`planning/development-plan.md`) and one file per slice, reserving IDs with `proman_next_slice_id`, then syncs. You can also create them in the app (**Features → New feature**, **Board → New slice**), which reserves the IDs for you, or write the files yourself; just keep each slice `id` unique.
 
   </Step>
   <Step title="Sync">
 
   If you edited files yourself, press **Sync docs** at the top of the project page (or ask the agent to `sync docs`).
 
-  <Result>A short message next to the button reports what was read, such as *Synced 10 docs, 5 features*. Warnings, such as a feature file without an `id`, are shown there too.</Result>
+  <Result>A short message next to the button reports what was read, such as *Synced 19 docs, 5 features, 8 slices*. Problems, such as a slice without an `id` or pointing at a feature doc that doesn't exist, are listed there too.</Result>
 
   <Screenshot name="project-synced" alt="Project docs page after pressing Sync docs, with a confirmation message next to the button." />
 
@@ -142,15 +164,37 @@ Create, rename, reorder and delete lists.
   <SyncFlowDiagram />
 </Figure>
 
-## 5. Read the docs in ProMan
+## 5. Work from the board
 
-Open the **Docs** tab. The file tree mirrors `project-docs/`; links between docs open inside ProMan, and long pages get an *On this page* outline on wide screens.
+Open the **Board** tab. Each column is a slice status; each card shows the slice ID, title, priority, acceptance-criteria progress, due date and feature.
 
-<Screenshot name="project-docs" alt="Docs tab showing a file tree on the left and a rendered feature document with an acceptance-criteria checklist." />
+<Screenshot name="board" alt="Project board with columns Backlog, To do, In progress, In review, Changes requested and Done, each holding slice cards." />
 
-The **Features** tab lists every feature with its ID, priority, due date and status:
+- **Drag a card** to another column to change its status, or use the small menu on the card (it also works from the keyboard).
+- ProMan writes the new status **into the slice file**, so your repo and the board always agree.
+- Click a card to open the slice: instructions, acceptance criteria, its feature doc and the other slices of that feature.
 
-<Screenshot name="project-features" alt="Features tab listing five features with IDs, priorities, due dates and status chips." />
+<Screenshot name="slice" alt="Slice page showing the slice's goal, instructions and acceptance criteria, with Details and Feature cards on the right." />
+
+The **Features** tab shows each feature's progress, worked out from its slices, and the **Docs** tab shows every file in `project-docs/`:
+
+<Screenshot name="project-features" alt="Features tab listing features with their state, slice progress and the slices under each." />
+
+More on this in [Board & slices](/guide/app/board).
+
+### Get each slice reviewed
+
+When a slice is built and committed, ask for a review:
+
+```text
+/project-mentor review TODO-3: I've committed my work
+```
+
+`project-mentor` reviews the code, writes its comments to `project-docs/reviews/TODO-3-review-1.md` and moves the slice to **Changes requested** or **Done**. The comments appear under **Reviews** on the slice page, where you tick them off as you fix them. See [Reviews](/guide/app/reviews) for the whole loop.
+
+### Not sure what to ask?
+
+The **Next step** card at the top of the project's Overview always has a prompt ready to copy, chosen from where the project is: connect, write docs, plan slices, start the next slice, ask for a review. Every slice page has prompts for that slice too. See [Prompts](/guide/app/prompts).
 
 ## 6. Move the project forward
 
@@ -162,18 +206,18 @@ Use the status menu at the top right of the project page, or ask your agent (`mo
 
 ## 7. Watch it on the dashboard
 
-Back on the dashboard, your project now shows up in the counts, under **Recently updated**, and, once a feature is in progress or has a due date, under **Features in progress** and **Upcoming deadlines**.
+Back on the dashboard, your project now shows up in the counts, under **Recently updated**, and, once a slice is in progress or has a due date, under **Slices in progress** and **Upcoming deadlines**. Reviewed slices appear under **Reviews**, open ones first.
 
-<Screenshot name="dashboard" alt="Dashboard with overview counts, features in progress, upcoming deadlines, recently updated projects and a projects-by-status chart." />
+<Screenshot name="dashboard" alt="Dashboard with overview counts, slices in progress, upcoming deadlines, latest reviews, recently updated projects and a projects-by-status chart." />
 
 Click **Customize** to show, hide, reorder or resize widgets. The layout is saved for next time.
 
 <Screenshot name="dashboard-customize" alt="Customize dashboard panel listing widgets with size buttons and move up, move down and hide controls." caption="Customize lets you choose which widgets appear, their order and size." />
 
-Across all projects, **Features** and **Deadlines** in the sidebar collect everything in one list:
+Across all projects, **Board** and **Deadlines** in the sidebar collect everything in one place:
 
-<Screenshot name="deadlines" alt="Deadlines page listing feature and project due dates, with overdue and soon-due items highlighted." />
+<Screenshot name="deadlines" alt="Deadlines page listing slice, feature and project due dates, with overdue and soon-due items highlighted." />
 
 ## You're set up
 
-That's the whole loop: **idea → docs in your repo → connect → sync → track**. From here, keep writing docs in `project-docs/` and let the agent sync them as you go.
+That's the whole loop: **idea → docs in your repo → connect → plan slices → build on the board**. From here, keep writing docs in `project-docs/` and let the agent sync them as you go.

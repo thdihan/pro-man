@@ -1,0 +1,65 @@
+export const metadata = { title: "Troubleshooting & FAQ" };
+
+# Troubleshooting & FAQ
+
+## The agent and the MCP server
+
+**ProMan's tools don't show up in my agent.** Restart the agent, or reload its window, after adding the server. Check that the path in the config ends in `packages/mcp/bin/proman-mcp.js` and that the file exists. In Claude Code, `claude mcp list` shows whether `proman` is connected. See [Connect your agent](/guide/connect-mcp).
+
+**`node: command not found` in the agent's logs.** The agent doesn't see your shell's `PATH`. Put the absolute path to Node in the config instead of `node`; `which node` prints it.
+
+**The agent says ProMan is not reachable.** The MCP server reads the same database as the app, so it works even when the app isn't running. If `proman_health` fails, the server itself didn't start: check the path above, and look at the agent's MCP logs for the error.
+
+**I updated ProMan, but the agent still sees old tools.** The agent starts the MCP server once and keeps it running. Restart the agent after updating. `proman_health` shows the version it's talking to.
+
+## Skills
+
+**A skill doesn't load, or the agent ignores it.** Skills are read when a session starts: open a new session after installing or updating one. Check the link points at the right folder (`ls -l ~/.claude/skills`). See [Install the skills](/guide/install-skills).
+
+**I edited a SKILL.md and now it doesn't load at all.** The front-matter is probably invalid YAML. A common cause is a `: ` (colon and space) inside an unquoted `description`. Reword it, or wrap the whole value in quotes.
+
+## Syncing
+
+**The sync fails.** The message says why: the project isn't linked, the folder has moved, or `project-docs/` is missing. See [Syncing docs](/guide/app/sync#if-the-sync-fails).
+
+**The sync shows warnings.** Each warning names the file and the problem, such as a slice without an `id` or an unknown status. The rest of the files still sync. The [warnings table](/guide/app/sync#warnings) lists every warning and its fix.
+
+**I edited a doc but ProMan still shows the old text.** ProMan reads files only when you sync. Click **Sync docs** on the project, or ask your agent to sync. See [How syncing works](/guide/concepts/sync).
+
+**"… has changed. Sync docs and try again."** You tried to move a slice or tick a review comment, but the file changed since the last sync (you or your agent edited it). ProMan refuses rather than overwrite your edit. Sync, then try again.
+
+**A new slice or review doesn't appear.** It appears after the next sync. Check the file name and front-matter against [The project-docs folder](/guide/concepts/project-docs).
+
+## Projects
+
+**"Prefix TODO is already used."** Prefixes are unique across all your projects. Choose another one. A prefix can't be changed after the project is created, because it's in every slice ID.
+
+**"Folder is already linked to another project."** One folder belongs to one project. Work in the project that already owns it, or open that project's **Settings** and press **Unlink** first.
+
+**"… .proman.json in that folder belongs to another project."** The folder was linked to a different project before (perhaps on another computer). Link the project the file names, or delete the file if you really want to move the folder.
+
+**I don't use an agent. Can I still set up a project?** Yes: Settings → **Link folder** → **Create project-docs**, then **New feature** and **New slice**. See [Using ProMan without an agent](/guide/app/manual).
+
+**"Folder not found" when linking.** Use the repo's absolute path: `cd` into it and run `pwd` (or ask your agent to).
+
+## The app
+
+**Port 4317 is already in use.** Another copy of ProMan is probably running. Stop it, or start on another port. See [Install & run](/guide/install#troubleshooting).
+
+**The Copy button doesn't copy.** Some browsers block the clipboard when the page isn't focused. The button then selects the prompt text instead: press <Kbd>⌘</Kbd> + <Kbd>C</Kbd> (or <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd>).
+
+**After updating, pages show errors.** Stop `pnpm dev` and start it again. ProMan updates its database on startup, and a running server keeps the old connection. Your data is kept. See [Install & run](/guide/install#updating).
+
+## FAQ
+
+**Does ProMan need the internet?** No. The app, the database and the MCP server all run on your computer.
+
+**Where is my data?** Your docs are in your repos; ProMan's database is `~/.proman/proman.db`. See [Where data lives](/guide/concepts/data).
+
+**Can I use the skills without ProMan?** Yes. They work on the Markdown files alone, and say "ProMan not connected; docs saved locally".
+
+**Can I edit the files by hand?** Yes. The files are the source of truth. Edit them in the app (**Docs → Edit**) or in your editor, then sync.
+
+**How do I rename or delete a project?** In its **Settings** tab. Deleting never touches your files.
+
+**Which agents work?** Any agent that supports MCP servers and skills. The guide shows Claude Code and Antigravity.

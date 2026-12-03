@@ -10,6 +10,24 @@
         "dev"
       ],
       "port": 4317
+    },
+    {
+      "name": "web-demo",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@proman/web",
+        "exec",
+        "next",
+        "dev",
+        "--port",
+        "4318"
+      ],
+      "env": {
+        "PROMAN_DB": "/Users/theunknowndev/Developer/Projects/proman-mcp/tools/screenshots/.demo/demo.db",
+        "NEXT_DIST_DIR": ".next-demo"
+      },
+      "port": 4318
     }
   ]
 }

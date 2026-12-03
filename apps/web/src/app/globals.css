@@ -136,6 +136,8 @@ body {
   color: var(--ink-muted);
 }
 .doc > * + * { margin-top: 1em; }
+.doc > :first-child { margin-top: 0; }
+.doc mark { background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning); border-radius: 2px; padding: 0 2px; }
 .doc h1, .doc h2, .doc h3, .doc h4 { color: var(--ink); font-weight: 600; line-height: 1.25; scroll-margin-top: 64px; }
 .doc h1 { font-size: 28px; letter-spacing: -0.6px; margin-top: 0; }
 .doc h2 { font-size: 20px; letter-spacing: -0.3px; margin-top: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--hairline); }

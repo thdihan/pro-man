@@ -1,0 +1,95 @@
+export const metadata = { title: "Using ProMan without an agent" };
+
+# Using ProMan without an agent
+
+You don't need an AI agent or the MCP server to use ProMan. Everything an agent does for you has a button in the app, and both ways write the same Markdown files in your repo. You can mix them: plan by hand today, ask an agent tomorrow.
+
+<Figure caption="Two ways in, one source of truth. The app's forms and your agent both write project-docs/ in your repo; ProMan reads it on sync.">
+  <TwoWaysDiagram />
+</Figure>
+
+## Agent step → app button
+
+| With an agent | In the app |
+|---|---|
+| `/proman-mcp check initial setup` | **Settings → Link folder** ([Project settings](/guide/app/settings#local-folder)) |
+| project-mentor writes `project-docs/` | **Settings → Create project-docs**, then edit the files in the **Docs** tab |
+| project-mentor adds a feature | **Features → New feature** |
+| project-mentor plans slices | **Board → New slice** (or **+ Add slice** on a feature) |
+| `move TODO-3 to in review` | Drag the card on the **Board**, or use the status menu on the slice page |
+| `sync docs` | **Sync docs** at the top of the project |
+| project-mentor writes a review | **Docs → New doc** at `reviews/TODO-3-review-1.md` (format below) |
+| `I fixed the comment about X` | Tick the comment on the slice page |
+| `move the project to planning` | The status menu at the top of the project |
+
+Each project's **Next step** card shows the agent prompt and, under it, a **No agent?** link to the matching screen.
+
+## A project from scratch
+
+<Steps>
+  <Step title="Create the project">
+
+  **New project** → name, prefix and (optional) idea. See [Creating projects](/guide/app/projects).
+
+  </Step>
+  <Step title="Link the repo and create project-docs">
+
+  Open the project's **Settings** tab, enter the repo's absolute path, press **Link folder**, then **Create project-docs**. See [Project settings](/guide/app/settings#local-folder).
+
+  </Step>
+  <Step title="Write the docs">
+
+  Open the **Docs** tab, choose a file such as `overview/vision.md`, and press **Edit**. Saving writes the file and syncs. **New doc** creates any other file inside `project-docs/`.
+
+  <Screenshot name="doc-edit" alt="Doc editor showing the Markdown of a feature doc in a large text area, with Save and Cancel buttons." />
+
+  </Step>
+  <Step title="Add features and slices" id="features-and-slices">
+
+  On the **Features** tab press **New feature**: a title, an optional priority and due date, and a short summary. ProMan writes `features/<slug>.md` and adds it to `features/README.md`.
+
+  Then press **+ Add slice** on the feature (or **New slice** on the Board). Fill in the goal, instructions and acceptance criteria, one per line. ProMan reserves the next ID (`TODO-4`), writes `slices/TODO-4-<slug>.md`, syncs, and opens the new slice.
+
+  <Screenshot name="new-slice" alt="New slice form with title, feature, status, priority, due date, goal, scope, instructions, acceptance criteria and constraints." />
+
+  </Step>
+  <Step title="Work the board">
+
+  Drag cards as you go. To tick an acceptance criterion, open the slice, press **Edit file**, change `- [ ]` to `- [x]`, and save.
+
+  </Step>
+  <Step title="Review your own slices (optional)">
+
+  Create `reviews/TODO-4-review-1.md` with **Docs → New doc**:
+
+  ```markdown
+  ---
+  slice: TODO-4
+  round: 1
+  verdict: changes_requested   # changes_requested | approved | commented
+  commit: a1b2c3d
+  date: 2027-01-12
+  ---
+
+  # TODO-4 review, round 1
+
+  ## Summary
+  Works, but errors aren't handled.
+
+  ## Comments
+  - [ ] **must** `src/lists.ts:42`: handle a duplicate name
+  - [ ] **nit** `src/lists.ts:10`: rename `tmp`
+  ```
+
+  The comments show on the slice page, where you tick them off. See [Reviews](/guide/app/reviews).
+
+  </Step>
+</Steps>
+
+## Editing safely
+
+Every form writes to your repo first, then syncs. If a file changed on disk since the last sync (you edited it in your editor), ProMan won't save over it: it says *has changed* and keeps your text. Press **Sync docs** and edit again, or press **Overwrite the file** if you're sure your version should win.
+
+## Try it on the demo
+
+Run `pnpm demo` in the ProMan folder. It adds two projects to your database: **Demo: Todo App**, with docs, slices and reviews, and **Demo: Recipe Box**, an idea with an empty folder at `~/.proman/demo/recipe-box` for trying these steps. Run `pnpm demo --reset` to start over.

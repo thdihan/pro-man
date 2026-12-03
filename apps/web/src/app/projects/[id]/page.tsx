@@ -1,17 +1,19 @@
-import { DOCS_DIR, getDoc, verifyLink } from "@proman/core";
-import { Check, Circle, TriangleAlert, X } from "lucide-react";
+import { DOCS_DIR, getDoc, projectNextSteps, verifyLink } from "@proman/core";
+import Link from "next/link";
 import { saveIdeaAction, setDueAction } from "@/app/actions";
 import { HelpLink } from "@/components/help-link";
 import { Markdown } from "@/components/markdown";
+import { NextStepsCard } from "@/components/next-steps";
 import { PageBody } from "@/components/page-header";
-import { Button, Card, cx, inputClass } from "@/components/ui";
+import { LinkChecklist } from "@/components/link-checklist";
+import { Button, buttonClass, Card, cx, inputClass } from "@/components/ui";
 import { timeAgo } from "@/lib/status";
 import { loadProject } from "@/lib/project";
 
 export default async function ProjectOverview({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await loadProject(id);
-  const [readme, link] = await Promise.all([getDoc(p.id, "README.md"), verifyLink(p.id)]);
+  const [readme, link, next] = await Promise.all([getDoc(p.id, "README.md"), verifyLink(p.id), projectNextSteps(p.id)]);
 
   const details: [string, React.ReactNode][] = [
     ["Project ID", <span key="id" className="font-mono text-[12px]">{p.id}</span>],
@@ -61,31 +63,16 @@ export default async function ProjectOverview({ params }: { params: Promise<{ id
         </div>
 
         <aside className="space-y-4">
-          <Card title="Connection" action={<HelpLink href="/guide/connect-mcp" label="How connecting works" />}>
-            <ul className="space-y-2 p-4 text-[13px]">
-              {link.checks.map((c) => (
-                <li key={c.label} className="flex gap-2">
-                  {c.level === "ok" ? (
-                    <Check className="mt-0.5 size-3.5 shrink-0 text-success" />
-                  ) : c.level === "warn" ? (
-                    <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" />
-                  ) : (
-                    <X className="mt-0.5 size-3.5 shrink-0 text-danger" />
-                  )}
-                  <span className="min-w-0 break-words text-ink-muted">{c.label}</span>
-                </li>
-              ))}
-            </ul>
-            {!p.localPath && (
-              <div className="border-t border-hairline p-4 text-[12px] leading-relaxed text-ink-subtle">
-                <p className="flex items-center gap-1.5 text-ink-muted">
-                  <Circle className="size-3" /> To connect, open the repo in your agent and run:
-                </p>
-                <code className="mt-2 block rounded-md border border-hairline bg-surface-2 px-2 py-1.5 font-mono text-[12px] text-ink">
-                  /proman-mcp check initial setup for {p.prefix}
-                </code>
-              </div>
-            )}
+          <NextStepsCard steps={next} projectId={p.id} />
+          <Card title="Connection" action={<HelpLink href="/guide/app/settings#local-folder" label="How linking works" />}>
+            <div className="space-y-3 p-4">
+              <LinkChecklist checks={link.checks} />
+              {!link.ready && (
+                <Link href={`/projects/${p.id}/settings`} className={buttonClass("secondary", "w-full justify-center")}>
+                  {p.localPath ? "Fix in Settings" : "Link a folder in Settings"}
+                </Link>
+              )}
+            </div>
           </Card>
 
           <Card title="Details">

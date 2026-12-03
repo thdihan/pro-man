@@ -1,0 +1,91 @@
+export const metadata = { title: "Reviews" };
+
+# Reviews
+
+When you finish a slice and commit it, `project-mentor` reviews the code the way a senior engineer would: it reads the diff against the slice's instructions and acceptance criteria, then writes its findings as a **review file** in your repo. ProMan shows each review on the slice page, counts open comments on the board, and lists the latest reviews on the dashboard.
+
+<Screenshot name="slice-review" alt="Slice page scrolled to the Reviews section: round 1 marked Changes requested with a summary and four comments tagged must, should and nit, one of them ticked." caption="Round 1 of a review: one must, two should and one nit comment." />
+
+## The review loop
+
+<Steps>
+  <Step title="Commit the slice and ask for a review">
+
+  ```text
+  /project-mentor review TODO-6: I've committed my work
+  ```
+
+  `project-mentor` moves the slice to **In review**, reads the commit, and writes `project-docs/reviews/TODO-6-review-1.md`.
+
+  </Step>
+  <Step title="Read the verdict">
+
+  The slice moves to **Changes requested** if something must be fixed, or **Done** if the review is approved. Open the slice and scroll to **Reviews**.
+
+  </Step>
+  <Step title="Fix the comments">
+
+  Work through the open comments. Tick each one as you fix it, either in the app or in the review file. Ticking writes `[x]` into the file, so your agent sees it too.
+
+  </Step>
+  <Step title="Ask for the next round">
+
+  ```text
+  /project-mentor I've fixed the review comments on TODO-6; review again
+  ```
+
+  It checks your fixes, writes round 2 (`TODO-6-review-2.md`), and approves the slice once nothing blocking is left. Once every slice you are about to ship is approved, it suggests pushing to GitHub.
+
+  </Step>
+</Steps>
+
+## Severities
+
+Every comment has a severity. A review is **resolved** when no `must` or `should` comment is open; `nit`s never block.
+
+| Severity | Meaning |
+|---|---|
+| `must` | A bug, a broken acceptance criterion, or a security problem. Blocks approval. |
+| `should` | Expected before merging: design, naming, tests, accessibility. |
+| `nit` | Optional polish. |
+
+The board shows a speech-bubble count on a card while its latest review has open `must`/`should` comments: red if any `must` is open, orange otherwise.
+
+## The review file
+
+Reviews are plain Markdown in `project-docs/reviews/`, named `<slice>-review-<round>.md`:
+
+```markdown
+---
+slice: TODO-6
+round: 1
+verdict: changes_requested   # changes_requested | approved | commented
+commit: e17b4d0
+date: 2026-12-02
+---
+
+# TODO-6 review, round 1
+
+## Summary
+
+Snooze works in the happy path, but the snoozed time is kept in memory only.
+
+## Comments
+
+- [ ] **must** `src/reminders/snooze.ts:31`: Persist `snoozedUntil` with the task.
+- [x] **should** `src/reminders/snooze.ts:12`: Use the scheduler's clock.
+- [ ] **nit**: 10 minutes is repeated in three places; make it a constant.
+```
+
+- Only checklist items under **## Comments** count. A comment without a severity counts as `should`.
+- `` `file:line` `` after the severity is optional; ProMan shows it as the comment's location.
+- Indented lines under a comment belong to it.
+- Old rounds stay in the repo. The slice page shows the newest round open and the earlier ones collapsed.
+
+<Callout type="note" title="If ticking a comment fails">
+ProMan checks that the comment still says what the page showed before writing. If the file changed in the meantime (you or the agent edited it), you'll see *has changed. Sync docs and try again.* Press **Sync docs** and tick it again.
+</Callout>
+
+## For agents
+
+`proman_get_slice` returns a slice's reviews with every comment and its index, plus the next round number and file name. `proman_list_reviews` lists reviews across projects (`openOnly` for ones that still need work), and `proman_set_review_comment` ticks a comment the same way the app does.

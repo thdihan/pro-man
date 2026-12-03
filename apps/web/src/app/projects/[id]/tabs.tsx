@@ -9,8 +9,10 @@ export function ProjectTabs({ id }: { id: string }) {
   const base = `/projects/${id}`;
   const tabs = [
     { href: base, label: "Overview", on: path === base },
-    { href: `${base}/docs`, label: "Docs", on: path.startsWith(`${base}/docs`) },
+    { href: `${base}/board`, label: "Board", on: path.startsWith(`${base}/board`) || path.startsWith(`${base}/slices`) },
     { href: `${base}/features`, label: "Features", on: path.startsWith(`${base}/features`) },
+    { href: `${base}/docs`, label: "Docs", on: path.startsWith(`${base}/docs`) },
+    { href: `${base}/settings`, label: "Settings", on: path.startsWith(`${base}/settings`) },
   ];
   return (
     <nav aria-label="Project sections" className="flex h-10 items-end gap-4 border-b border-hairline px-4 md:px-6">

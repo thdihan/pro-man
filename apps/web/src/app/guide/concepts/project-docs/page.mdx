@@ -1,0 +1,58 @@
+export const metadata = { title: "The project-docs folder" };
+
+# The project-docs folder
+
+Every project keeps its docs in a folder called `project-docs/` at the root of its repo. These are plain Markdown files: they're yours, they're committed with your code, and they're readable on GitHub or in any editor, with or without ProMan.
+
+ProMan **reads** this folder when you sync. It only ever writes to it in three small, explicit ways: changing a slice's `status:` line, ticking a review comment's checkbox, and the `.proman.json` link file your agent writes when connecting.
+
+## Layout
+
+```text
+project-docs/
+├── README.md                     ← the project's main page in ProMan
+├── .proman.json                  ← link to the ProMan project (commit it)
+├── overview/
+│   └── vision.md
+├── architecture/
+│   ├── stack.md
+│   └── adr-0001-sqlite.md
+├── features/
+│   ├── README.md                 ← index (not a feature)
+│   └── task-lists.md             ← a feature
+├── planning/
+│   └── development-plan.md       ← slices in build order
+├── slices/
+│   └── TODO-3-drag-to-reorder-lists.md   ← a card on the board
+└── reviews/
+    └── TODO-3-review-1.md        ← a review round
+```
+
+## What ProMan does with each part
+
+| Path | Shown in Docs | Also becomes |
+|---|---|---|
+| `README.md` | Yes, opened first | The project's Overview page |
+| `features/*.md` (except README) | Yes | A feature (title, priority, due) |
+| `slices/*.md` (except README) | Yes | A slice card (needs an `id`) |
+| `reviews/*.md` (except README) | Yes | A review round on its slice |
+| Everything else (`overview/`, `architecture/`, `planning/`, …) | Yes | Nothing; just docs |
+| `.proman.json` and other dot-files | No | The link (read by the agent) |
+
+Any folder name works for plain docs. Only `features/`, `slices/` and `reviews/` have meaning, and their front-matter formats are described on [Board & slices](/guide/app/board) and [Reviews](/guide/app/reviews).
+
+## Two READMEs
+
+Your repo's root `README.md` is for GitHub visitors. `project-docs/README.md` is the project's entry point inside ProMan. They can say the same thing, but they don't have to, and ProMan only reads the second.
+
+## Links between docs
+
+Use relative links (`[Tech stack](architecture/stack.md)`). In ProMan's docs reader they open the linked doc; on GitHub they work as usual.
+
+## .proman.json
+
+```json
+{ "projectId": "prj_8f2kq1x9ab", "prefix": "TODO", "linkedAt": "2026-12-04T10:00:00Z", "server": "proman" }
+```
+
+Written by your agent during [connecting](/guide/connect-mcp). Commit it: after a fresh clone, the agent knows which ProMan project this repo belongs to.

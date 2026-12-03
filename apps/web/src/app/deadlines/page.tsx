@@ -14,12 +14,12 @@ export default async function DeadlinesPage() {
       <PageBody>
         <div className="overflow-hidden rounded-lg border border-hairline bg-surface-1">
           {rows.length === 0 ? (
-            <Empty>No deadlines. Set a project deadline on its Overview, or add `due:` to a feature doc.</Empty>
+            <Empty>No deadlines. Set a project deadline on its Overview, or add `due:` to a feature doc or slice.</Empty>
           ) : (
             <ul>
               {rows.map((d) => (
                 <li key={`${d.kind}-${d.key}`} className="border-b border-hairline last:border-0">
-                  <Link href={`/projects/${d.projectId}`} className="flex h-10 items-center gap-3 px-4 text-[13px] hover:bg-surface-2">
+                  <Link href={d.href} className="flex h-10 items-center gap-3 px-4 text-[13px] hover:bg-surface-2">
                     <time dateTime={d.due} className="w-24 font-mono text-[12px] text-ink-subtle tabular-nums">{d.due}</time>
                     <IdToken>{d.key}</IdToken>
                     <span className="min-w-0 flex-1 truncate">{d.title}</span>

@@ -2,7 +2,8 @@ import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import { Callout, Figure, Kbd, Result, Screenshot, Step, Steps } from "@/components/guide/blocks";
 import { CopyPre } from "@/components/guide/copy-pre";
-import { ArchitectureDiagram, ConnectSequenceDiagram, LifecycleDiagram, SyncFlowDiagram } from "@/components/guide/diagrams";
+import { PromptList } from "@/components/guide/prompt-list";
+import { ArchitectureDiagram, ConnectSequenceDiagram, LifecycleDiagram, SkillsDiagram, SliceWorkflowDiagram, SyncFlowDiagram, TwoWaysDiagram } from "@/components/guide/diagrams";
 
 /** Components available in every guide .mdx page without importing. */
 const components: MDXComponents = {
@@ -20,6 +21,10 @@ const components: MDXComponents = {
   ConnectSequenceDiagram,
   LifecycleDiagram,
   SyncFlowDiagram,
+  SliceWorkflowDiagram,
+  SkillsDiagram,
+  TwoWaysDiagram,
+  PromptList,
 };
 
 export function useMDXComponents(): MDXComponents {

@@ -1,0 +1,38 @@
+export const metadata = { title: "Projects & prefixes" };
+
+# Projects & prefixes
+
+A **project** is one thing you're building: an app, a CLI, a site. Everything in ProMan hangs off a project: its docs, features, slices on the board, reviews and deadlines.
+
+## What a project has
+
+| Field | Example | Notes |
+|---|---|---|
+| Name | Todo App | Anything readable. |
+| Prefix | `TODO` | Short code used in slice IDs. See below. |
+| Project ID | `prj_8f2kq1x9ab` | Created for you; never changes. |
+| Status | In development | Where it is in its [lifecycle](/guide/concepts/statuses). |
+| Idea note | *"A keyboard-first todo app…"* | Optional. Shown on the Overview until the project has docs. |
+| Local folder | `~/Developer/todo-app` | Set when you [connect the repo](/guide/connect-mcp). One folder per project. |
+| Deadline | 2027-03-01 | Optional. Shows under [Deadlines](/guide/app/features). |
+
+## The prefix
+
+The prefix names the project's slices: with prefix `TODO`, slices are `TODO-1`, `TODO-2`, and so on. You'll type and read it often, so keep it short and recognizable.
+
+- 2–8 characters: a letter first, then letters or digits (`TODO`, `HAB`, `API2`).
+- Stored in capitals; typing `todo` gives `TODO`.
+- Unique across your projects.
+- Choose it with care: there is no way to rename it yet, and slice IDs in your files use it.
+
+Slice numbers are never reused. ProMan remembers the highest number it has seen, so even after deleting `TODO-7`, the next slice is `TODO-8`.
+
+## Prefix or ID?
+
+Anywhere you or your agent name a project, the prefix and the project ID both work: `sync docs for TODO` and `sync docs for prj_8f2kq1x9ab` do the same thing. The ID is what's written into your repo's `project-docs/.proman.json`, because it never changes.
+
+## Idea first, repo later
+
+A project can exist before any code does. Create it with just a name and prefix, jot down the idea, and connect a repo when you start. Until then the project is in the **Idea** status and its Overview shows the idea note.
+
+<Screenshot name="project-idea" alt="A new project's Overview page showing the idea editor with a Markdown idea note and a Next step card suggesting connecting the repo." />

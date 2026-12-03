@@ -1,0 +1,31 @@
+export const metadata = { title: "Features & deadlines" };
+
+# Features & deadlines
+
+## Features tab
+
+A project's **Features** tab lists every feature doc with its state, its due date, a progress bar and the slices under it.
+
+<Screenshot name="project-features" alt="Features tab showing each feature with a state chip, slice progress and its slices with their statuses." />
+
+- **State** comes from the slices: *Not planned*, *Planned*, *In progress* or *Done*. See [Features, slices & reviews](/guide/concepts/slices#features).
+- **Progress** counts done slices out of all slices that aren't dropped.
+- Click the feature's title to read its doc; click a slice to open it.
+- **New feature** (top right) writes a new `features/<slug>.md` and syncs. **+ Add slice** on a feature opens the New slice form with that feature chosen. See [Using ProMan without an agent](/guide/app/manual#features-and-slices).
+- If a slice's `feature:` doesn't match any feature doc, a warning under the list names it, so nothing goes missing.
+
+## Deadlines
+
+Three things can have a due date:
+
+| What | Set it |
+|---|---|
+| A project | Project Overview → Details → **Project deadline** |
+| A feature | `due: 2027-01-15` in the feature doc's front-matter |
+| A slice | `due: 2027-01-15` in the slice file's front-matter |
+
+**Deadlines** in the sidebar lists every upcoming date across all projects, nearest first. Finished work is left out: done or archived projects, features whose slices are all done, and done or dropped slices.
+
+<Screenshot name="deadlines" alt="Deadlines page listing slices, features and projects with relative due dates, nearest first." />
+
+Dates are shown relative to today: *in 5d*, *today*, *2d overdue*. Overdue is red, and today or the next three days are orange. The dashboard's **Upcoming deadlines** widget shows the first few.

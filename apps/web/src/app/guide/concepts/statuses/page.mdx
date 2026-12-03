@@ -1,0 +1,49 @@
+export const metadata = { title: "Lifecycle statuses" };
+
+# Lifecycle statuses
+
+Projects and slices each have a status. Features don't: their state comes from their slices.
+
+## Project statuses
+
+<Figure caption="The usual path, left to right. On hold and Archived can be reached from anywhere.">
+  <LifecycleDiagram />
+</Figure>
+
+| Status | Meaning | Typically set when |
+|---|---|---|
+| Idea | Captured; maybe just a note. | You create the project. |
+| Planning | Docs, design and features are being written. | `project-mentor` starts on the docs. |
+| Ready for dev | Slices are planned; work can start. | The slices are written and synced. |
+| In development | Slices are being built. | The first slice starts. |
+| In review | Feature-complete; final review and QA. | Every slice is done. |
+| Done | Released. | You ship it. |
+| Maintenance | Live; fixes and small improvements only. | After release, when work continues. |
+| On hold | Paused. | You stop for a while. ProMan remembers the status it had before. |
+| Archived | Dropped or retired. | You give it up or retire it. |
+
+Change it with the status menu at the top right of any project page, or ask your agent (`move TODO to ready`). The agent always asks before changing a project's status, and before archiving or skipping stages.
+
+## Slice statuses
+
+These are the board's columns, left to right:
+
+| Status | Meaning |
+|---|---|
+| Backlog | Planned, not scheduled yet. |
+| To do | Next up. |
+| In progress | Being built. |
+| In review | Committed; being reviewed. |
+| Changes requested | The review found something to fix. Goes back to *In review* when you ask for the next round. |
+| Done | Reviewed and approved. |
+| Dropped | Won't be done. Kept in the repo, hidden from the board. |
+
+A slice's status lives in its file's front-matter (`status: in_progress`). Moving a card on the board, picking a status on the slice page, or asking the agent all rewrite that line, so the file and the app always agree.
+
+## Review verdicts
+
+| Verdict | Meaning |
+|---|---|
+| Changes requested | At least one `must` or `should` comment to fix. |
+| Approved | Nothing blocking. |
+| Commented | An early look that shouldn't change the slice's status. |

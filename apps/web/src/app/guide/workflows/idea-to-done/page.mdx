@@ -1,0 +1,128 @@
+export const metadata = { title: "Workflow: idea → done" };
+
+# Workflow: idea → done
+
+This page walks one project from a one-line idea to pushed, reviewed code, with the prompt to use at each step. You don't need to remember them: the project's [Next step card](/guide/app/project-page) and the slice page show the right prompt with your IDs filled in, and the [Prompts page](/guide/app/prompts) lists them all.
+
+## Who does what
+
+<Figure caption="You talk to your agent. The skills tell it what to do; proman-mcp reaches ProMan, and project-mentor writes Markdown in your repo, which ProMan reads when you sync.">
+  <SkillsDiagram />
+</Figure>
+
+- **[proman-mcp](/guide/skills/proman-mcp)** knows ProMan's tools: linking, syncing, statuses, reviews.
+- **[project-mentor](/guide/skills/project-mentor)** is your tech lead: docs, slices, design plans, code reviews, shipping.
+- **[learning-mentor](/guide/skills/learning-mentor)** teaches you what you need when you're stuck, with hints instead of answers.
+
+Every skill works without ProMan. When ProMan is connected, they keep it up to date for you. And ProMan works without an agent: each step below has a button in the app ([Using ProMan without an agent](/guide/app/manual)).
+
+## The loop for each slice
+
+<Figure caption="Docs and slices once per project; then build, review and push for each slice.">
+  <SliceWorkflowDiagram />
+</Figure>
+
+## Step by step
+
+<Steps>
+  <Step title="Create the project">
+
+  In ProMan, click **New project**, give it a name and a prefix (for example `TODO`). It starts in the **Idea** status. See [Creating projects](/guide/app/projects).
+
+  </Step>
+  <Step title="Connect your repo">
+
+  In your repo, ask your agent:
+
+  ```text
+  /proman-mcp check initial setup for TODO
+  ```
+
+  It links the folder, writes `project-docs/.proman.json`, and reports a checklist. See [Connect your agent](/guide/connect-mcp).
+
+  </Step>
+  <Step title="Write the docs">
+
+  ```text
+  /project-mentor prepare the project docs for TODO from this idea: a todo app with lists and due dates
+  ```
+
+  project-mentor writes `project-docs/`: a README, the vision, the stack, and one doc per feature. It may ask up to three questions first. Then it syncs, and suggests moving the project to **Planning**. To check the docs:
+
+  ```text
+  /project-mentor review the docs of TODO and tell me what is missing before development
+  ```
+
+  </Step>
+  <Step title="Plan the slices">
+
+  ```text
+  /project-mentor make TODO ready for development: write the development plan and slices
+  ```
+
+  Each feature is broken into small slices, each with instructions and acceptance criteria, in build order. They appear on the [board](/guide/app/board). The project moves to **Ready**.
+
+  </Step>
+  <Step title="Start a slice">
+
+  ```text
+  /project-mentor start TODO-1: read the slice and its feature doc, then guide me through the instructions
+  ```
+
+  The slice moves to **In progress**. project-mentor asks for your design plan before you write code, and approves it or asks questions. Not sure what's next? `/proman-mcp what should I work on next in TODO?`
+
+  </Step>
+  <Step title="Build it (and get unstuck)">
+
+  You write the code. If you're stuck on syntax, an API or a concept:
+
+  ```text
+  /learning-mentor I'm stuck on TODO-1: I don't know how to validate the form
+  ```
+
+  It gives hints, then a small example, then hands you back to the slice.
+
+  </Step>
+  <Step title="Ask for a review">
+
+  Commit your work, then:
+
+  ```text
+  /project-mentor review TODO-1: I've committed my work
+  ```
+
+  project-mentor writes `reviews/TODO-1-review-1.md`. The slice moves to **Changes requested** or **Done**. See [Reviews](/guide/app/reviews).
+
+  </Step>
+  <Step title="Fix and re-review">
+
+  Fix the open comments and tick them, then:
+
+  ```text
+  /project-mentor I've fixed the review comments on TODO-1; review again
+  ```
+
+  Repeat until the review is approved.
+
+  </Step>
+  <Step title="Push">
+
+  ```text
+  /project-mentor TODO-1 is approved; check everything is resolved and help me push
+  ```
+
+  It checks nothing is open, runs your tests and build, and gives you the push commands. It pushes only if you ask. Then go back to **Start a slice** for the next one.
+
+  </Step>
+  <Step title="Finish the project">
+
+  When every slice is done:
+
+  ```text
+  /proman-mcp TODO is finished with this phase; suggest the next project status and set it if I agree
+  ```
+
+  The project moves to **In review** or **Done**, and later to **Maintenance**. New work later? Plan more slices the same way.
+
+  </Step>
+</Steps>

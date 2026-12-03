@@ -1,213 +1,276 @@
 # ProMan — Project Plan
 
-> Single source of truth for building ProMan (project manager web app + MCP server + agent skills).
-> Sources: `IDEA.md` (user story, steps 1–4 complete, step 5 cut off) + decisions/proposals made during setup.
-> Items marked **[PROPOSAL]** are suggestions awaiting confirmation. Items marked **[MISSING]** must be filled from the original plan.
+> Single source of truth for building ProMan: a personal, Jira-like project manager for local projects built with AI agents (web app + MCP server + agent skills).
+> Source: `IDEA.md` (steps 1–9 + skill instructions), plus decisions made while building. Last revised 2026-12-04.
 
 ---
 
 ## 1. Vision
 
 A local-first, dashboard-based project manager for a solo developer who works with AI coding agents (Claude Code, Antigravity, …).
-- The **web app** tracks projects through their lifecycle and renders project docs.
-- The **MCP server** lets agents connect a local project folder to a ProMan project, sync docs, and change status.
-- **Skills** teach agents how to work: `proman-mcp` (how to use ProMan), `project-mentor` (turn ideas into dev-ready docs), `learning-mentor`.
-- Docs always live as plain Markdown in the project repo. ProMan is a viewer/index on top — everything must stay usable without it.
 
-## 2. User story (from IDEA.md)
+- **Web app**: tracks projects through their lifecycle, renders project docs, manages slices on a Kanban board, shows code reviews, and offers copyable prompts for every step.
+- **MCP server**: lets the agent connect a local repo to a project, sync docs, plan slices, move statuses and record reviews. The agent drives the MCP when you prompt it; the app never talks to the agent directly.
+- **Skills**: `proman-mcp` (how to use ProMan), `project-mentor` (senior engineer + architect + PM), `learning-mentor` (senior engineer as a teacher).
+- **Repo first.** Everything ProMan shows comes from plain Markdown in the repo's `project-docs/` folder. Anyone can read and work from those files without ProMan or the MCP. ProMan indexes, displays and edits them; it never becomes the only copy.
 
-### Step 1 — Dashboard
-Overview of: total projects, ongoing, done, in idea; features/slices of recently active projects in progress; important deadlines (project or feature); recent PR reviews.
-**Must be highly configurable and open to new widgets later** → widget-based dashboard (see §6).
+## 2. User story (IDEA.md)
 
-### Step 2 — Create a project
-- Fields: **Name**, **Prefix** (for feature/slice IDs, e.g. `TODO` → `TODO-12`), **unique project ID**.
-- Description starts empty. Opening the project shows the initial idea if one was written (this is the idea phase).
-- Lifecycle statuses — see §4.
+| # | Step | Where it's handled |
+|---|---|---|
+| 1 | **Dashboard**: totals (all, ongoing, done, idea), slices in progress, important deadlines, recent reviews. Highly configurable; new widgets easy to add. | §7 widgets |
+| 2 | **Create a project**: name, prefix (for slice IDs), unique ID. Lifecycle statuses. Starts in the idea phase with an optional idea note. | §5 |
+| 3 | **Connect the local repo**: agent checks MCP → finds project → links folder → confirms (a: handshake, §6). (b: `proman-mcp` skill so no tool names to remember, e.g. `/proman-mcp check initial setup`.) | §6, §9 |
+| 4 | **Project docs** via `project-mentor`: one line to full specs → organized, industry-standard docs in `project-docs/`. Works without the MCP; syncs only if connected; may move status to Planning. App shows `project-docs/README.md` as the project's main page; all docs readable; **Sync docs** button. No AI in the app. | §4, §7 |
+| 5 | **Ready for development**: `project-mentor` writes a development plan, broken into **slices**. Each slice belongs to a feature (feature doc viewable in the app) and has instructions, status and acceptance criteria. If connected, slices are parsed into ProMan. **Kanban board** to manage them. | §4, §7 |
+| 6 | **Review**: after you commit a slice, `project-mentor` moves it to *In review*, reviews the code like a senior engineer and writes review comments and suggestions, all visible in the app. | §4 reviews, §7 |
+| 7 | **Push**: once every review comment is resolved, `project-mentor` suggests pushing to GitHub. | §9 |
+| 8 | **Stuck**: switch to `learning-mentor` for help and ideas. | §9 |
+| 9 | **Prompt templates**: the agent drives the MCP only when you prompt it, so every step offers a copyable prompt. | §8 |
 
-### Step 3 — Connect local project
-- User creates the local project structure (manually or via agent), then asks the agent to sync.
-- Agent runs a systematic check: MCP connection → find project in app → link it to the local folder → confirm everything is ready.
-- (a) Confirmation process → decided in §5.
-- (b) Dedicated `proman-mcp` skill, triggered by plain requests like `/proman-mcp check initial setup`. User never has to remember tool names.
+## 3. Concepts
 
-### Step 4 — Project docs via `project-mentor`
-- Input: anything from a one-line idea to full specs/multiple docs.
-- Skill acts as senior software engineer + architect + product manager; organizes everything into industry-standard docs.
-- **Fully independent of ProMan**: writes Markdown into the docs folder; works for people without the MCP.
-- Only if the MCP is connected: calls ProMan to sync docs and may move status (e.g. → Planning).
-- App: docs folder `README.md` = project introduction / primary view; all other docs readable; **"Sync docs" button** (re-sync any time). No AI in the app for now — just Markdown parsing and preview.
+- **Project**: name, prefix (`TODO`), ID (`prj_…`), lifecycle status, optional idea note and deadline, linked repo folder.
+- **Feature**: a capability described in one doc, `project-docs/features/<slug>.md` (what and why, requirements). Identified by its slug (`task-lists`). Its status is **derived** from its slices.
+- **Slice**: one unit of work, small enough to build, commit and review in one go. Has an ID from the project prefix (`TODO-12`), belongs to one feature, and has instructions, acceptance criteria and a status. Slices are the cards on the board.
+- **Review**: one review round of one slice by `project-mentor`, with a verdict and comments.
+- **Development plan**: `project-docs/planning/development-plan.md`, the human-readable order of slices (milestones/phases), written by `project-mentor`.
 
-### Step 5 — **[MISSING]**
-IDEA.md ends at: *"I will then ask the project-mentor skill to …"*. Paste the remainder of the plan (steps 5+, tech stack, milestones) here.
-
-## 3. Docs folder convention **[PROPOSAL]**
-
-Folder name: **`project-docs/`** (visible, self-explanatory, no clash with a generic `docs/` used for public docs or site generators).
+## 4. The `project-docs/` folder
 
 ```
 <repo>/
-├── README.md                  # GitHub readme (may equal project-docs/README.md, not required)
+├── README.md                      # GitHub readme (may equal project-docs/README.md; not required)
 └── project-docs/
-    ├── README.md              # ENTRY POINT — project intro shown as primary view in ProMan
-    ├── .proman.json           # link manifest (written by agent on connect; safe to commit)
-    ├── overview/              # vision, scope, personas, glossary
-    ├── architecture/          # system design, tech stack, ADRs (adr-0001-*.md)
+    ├── README.md                  # ENTRY POINT: project intro, ProMan's main page for the project
+    ├── .proman.json               # link manifest, written on connect (commit it)
+    ├── overview/                  # vision, scope, personas, glossary
+    ├── architecture/              # system design, tech stack, ADRs (adr-0001-*.md)
     ├── features/
-    │   ├── README.md          # feature index (table: ID, title, status, priority, due)
-    │   └── TODO-1-user-auth.md
-    └── planning/              # roadmap, milestones, release plan
+    │   ├── README.md              # feature index
+    │   └── task-lists.md          # one doc per feature
+    ├── planning/
+    │   └── development-plan.md    # slice breakdown and order
+    ├── slices/
+    │   └── TODO-12-reorder-lists.md
+    └── reviews/
+        └── TODO-12-review-1.md
 ```
 
-Feature doc front-matter (parsed by ProMan, readable by humans):
+### Feature doc (`features/<slug>.md`)
 ```yaml
 ---
-id: TODO-1
-title: User authentication
-status: planned        # backlog | planned | in-progress | in-review | done | dropped
-priority: high         # low | medium | high | urgent
-due: 2027-01-15        # optional — feeds the dashboard "deadlines" widget
+title: Task lists
+priority: high          # low | medium | high | urgent (optional)
+due: 2027-01-15         # optional, feeds Deadlines
 ---
 ```
+Body: problem, user stories, requirements, out of scope, open questions.
 
-## 4. Project lifecycle statuses **[PROPOSAL]**
+### Slice (`slices/<ID>-<slug>.md`)
+```yaml
+---
+id: TODO-12
+title: Drag to reorder lists
+feature: task-lists     # slug of features/task-lists.md
+status: todo            # backlog | todo | in_progress | in_review | changes_requested | done | dropped
+priority: medium
+order: 12               # position in the development plan (optional)
+due: 2027-01-10         # optional
+---
+## Goal
+## Instructions
+## Acceptance criteria
+- [ ] Lists can be dragged to a new position
+- [ ] Order persists after reload
+## Notes
+```
+ProMan shows acceptance-criteria progress (checked/total) on the card.
+
+### Review (`reviews/<slice ID>-review-<n>.md`)
+```yaml
+---
+slice: TODO-12
+round: 1
+verdict: changes_requested   # changes_requested | approved | commented
+commit: 3f2a91c
+date: 2027-01-08
+---
+## Summary
+## Comments
+- [ ] **must** `src/lists/reorder.ts:42`: index can go out of range when …
+- [x] **should** `src/lists/List.tsx:10`: extract the drag handle …
+- [ ] **nit** …
+```
+Unchecked = open, checked = resolved. A review is resolved when every `must`/`should` item is checked.
+
+### Status writes
+Files stay the source of truth. When status changes from the board, the slice page or the MCP, core rewrites the `status:` line in the slice file, then updates the database. The agent sees the same state in the repo as the user sees in the app.
+
+## 5. Statuses
+
+**Project lifecycle**
 
 | Status | Meaning |
 |---|---|
-| `idea` | Captured; maybe an initial idea note only |
-| `planning` | Shaping design, features, docs, dev plan |
-| `ready` | Docs complete, ready for development |
-| `in_development` | Active development |
-| `in_review` | Feature-complete; testing / QA / PR review |
-| `done` | Released / shipped |
-| `maintenance` | Live, only fixes and small improvements |
-| `on_hold` | Paused (side state — remembers the previous status) |
+| `idea` | Captured; maybe an idea note only |
+| `planning` | Docs, design and features being prepared |
+| `ready` | Slices planned; ready for development |
+| `in_development` | Slices being built |
+| `in_review` | Feature-complete; final review and QA |
+| `done` | Released |
+| `maintenance` | Live; fixes and small improvements only |
+| `on_hold` | Paused (remembers the previous status) |
 | `archived` | Dropped or retired |
 
-Feature/slice statuses: `backlog → planned → in_progress → in_review → done` (+ `dropped`).
+**Slice** (Kanban columns): `backlog → todo → in_progress → in_review → changes_requested ↔ in_review → done` (+ `dropped`, hidden from the board).
 
-## 5. Connect / sync confirmation process **[PROPOSAL]** (answers 3a)
+**Feature** (derived): *Not planned* (no slices) · *Planned* · *In progress* (any slice started) · *Done* (all slices done or dropped).
 
-Two-sided handshake so both the repo and the app agree on the link:
+## 6. Connect handshake (answers 3a)
 
-1. `proman_health` — MCP reachable, app version, DB OK.
-2. `proman_find_project` — by project ID or prefix (or list and let the user pick).
-3. Agent inspects the local folder: `project-docs/README.md` exists? (if not, offer to scaffold).
-4. `proman_link_project { projectId, localPath }` — app stores the absolute path, validates it, returns a link token.
-5. Agent writes `project-docs/.proman.json` `{ projectId, prefix, linkedAt, server }`.
-6. `proman_verify_link` — app re-reads the folder and returns a checklist; agent reports it:
+1. `proman_health`: MCP reachable, version, DB OK.
+2. Find the project: from `project-docs/.proman.json` if present, else `proman_list_projects` and match name/prefix (ask if unsure).
+3. Check `project-docs/README.md` exists; offer to scaffold if not.
+4. `proman_link_project { project, localPath }`: app stores the absolute path, returns a manifest.
+5. Agent writes `project-docs/.proman.json`.
+6. `proman_verify_link`: app re-reads the folder and returns a checklist, which the agent reports.
 
-```
-✅ MCP connected (ProMan v0.1.0)
-✅ Project found: Todo App (TODO, id prj_8f2k…)
-✅ Local folder linked: ~/Developer/todo-app
-✅ project-docs/README.md found
-⚠️ features/ empty — run project-mentor to generate feature docs
-→ Ready.
-```
+Idempotent. Mismatches (manifest says A, request says B) are reported, never auto-fixed.
 
-Re-running the check is idempotent. Mismatch (manifest says project A, app says B) is reported, never auto-fixed.
+## 7. Architecture
 
-## 6. Architecture **[PROPOSAL]**
-
-Local-first, single user, runs on the developer machine (so the app can read linked folders for "Sync docs" without an agent).
+Local-first, single user, runs on the developer's machine.
 
 ```
 proman-mcp/ (pnpm monorepo, TypeScript)
-├── apps/web          Next.js (App Router) — dashboard UI + REST API routes + user guide (/guide, §9)
-├── packages/core     domain logic, DB schema (Drizzle + SQLite), doc parser/sync
-├── packages/mcp      MCP server (@modelcontextprotocol/sdk), stdio + Streamable HTTP
-└── skills/           agent skills (see §8)
+├── apps/web          Next.js 16 (App Router): dashboard UI, server actions, user guide (/guide)
+├── packages/core     domain logic, SQLite schema (Drizzle + libSQL), docs sync, file writes
+├── packages/mcp      MCP server (stdio), thin layer over core
+├── tools/screenshots demo data + Playwright screenshot pipeline for the guide
+└── skills/           proman-mcp, project-mentor, learning-mentor
 ```
 
-- **DB**: SQLite (`~/.proman/proman.db`) via Drizzle ORM. Both the web app and MCP server use `packages/core`, so logic lives in one place.
-- **Doc sync**: core reads `<localPath>/project-docs/**/*.md`, parses front-matter (gray-matter) and stores rendered-ready content + hash. Triggered by MCP `proman_sync_docs` or the UI button. Markdown rendered with remark/rehype (GFM, code highlighting, Mermaid later).
-- **Dashboard**: widget registry — each widget = `{ id, title, defaultSize, component, dataLoader }`. Layout per user saved in DB; drag/resize via `react-grid-layout`. New widgets = register one module.
-- **PR reviews widget**: GitHub via `gh`/token, read-only, later milestone.
-- **UI**: Tailwind CSS v4 + shadcn/ui primitives themed with `DESIGN.md` tokens; Inter + JetBrains Mono; lucide icons.
+- **DB**: `~/.proman/proman.db` (override `PROMAN_DB`). Docs, features, slices and reviews tables are **derived** from files and rebuilt on sync, so schema changes can drop and re-sync them safely.
+- **Sync**: reads `project-docs/**/*.md`, parses front-matter, upserts docs/features/slices/reviews, reports warnings (missing IDs, unknown feature, duplicate IDs, prefix mismatch).
+- **UI**: Tailwind v4 themed from `DESIGN.md`; Inter + JetBrains Mono; lucide icons. Kanban uses native drag and drop plus a keyboard-accessible status menu.
 
-### MCP tools (initial set)
+### Screens
+| Screen | Contents |
+|---|---|
+| Dashboard | Widgets: overview, slices in progress, deadlines, recent reviews, recently updated, projects by status, PR reviews (GitHub, later). Customize: show/hide/reorder/resize. |
+| Projects | List with status filters; create. |
+| Project › Overview | README or idea note, connection checklist, details, **next-step prompt**. |
+| Project › Board | Kanban of slices; filter by feature; drag to change status. |
+| Project › Features | Feature docs with derived status and slice progress. |
+| Project › Docs | File tree + Markdown reader. |
+| Slice page | Instructions and acceptance criteria, feature doc link, review rounds with open/resolved comments, status menu, **prompts** (start, request review, address review, I'm stuck). |
+| Board (global) | All projects' slices, filter by project. |
+| Deadlines | Projects, features and slices with due dates. |
+| Prompts | Library of every prompt template, copyable. |
+| Guide | User documentation (§10). |
+
+### MCP tools
 | Tool | Purpose |
 |---|---|
-| `proman_health` | Connection + version check |
-| `proman_list_projects` / `proman_get_project` | Find projects |
-| `proman_create_project` | Name, prefix, optional idea |
-| `proman_link_project` / `proman_verify_link` | Handshake (§5) |
-| `proman_sync_docs` | Re-read `project-docs/` into the app |
+| `proman_health` | Connection, version, tool list |
+| `proman_list_projects` · `proman_get_project` · `proman_create_project` | Projects |
 | `proman_set_project_status` | Lifecycle transitions |
-| `proman_list_features` / `proman_update_feature` | Feature status, due dates |
-| `proman_next_feature_id` | Reserve next `PREFIX-n` |
+| `proman_link_project` · `proman_verify_link` | Handshake (§6) |
+| `proman_sync_docs` | Re-read `project-docs/` (docs, features, slices, reviews) |
+| `proman_list_features` | Features with derived status and slice counts |
+| `proman_list_slices` · `proman_get_slice` | Slices (filters: status, feature); slice detail with feature doc and reviews |
+| `proman_next_slice_id` | Reserve the next `PREFIX-n` |
+| `proman_set_slice_status` | Move a slice (writes the file) |
 
-## 7. Design
+Reviews are written as files by the agent and picked up by `proman_sync_docs`.
 
-- Chosen base: **Linear-style** design language from awesome-design-md → `DESIGN.md` (adapted for an app dashboard). Full collection vendored at `design/awesome-design-md/` for reference.
-- Why: built for project/issue tracking — dense, calm dark surfaces, one accent, status-chip palette, keyboard-first. Matches a developer dashboard far better than marketing-led systems.
-- Impeccable installed (`.claude/skills/impeccable`, `.agent/skills/impeccable`). Next: `/impeccable init` → `PRODUCT.md`; use `critique`, `audit`, `polish` on each screen.
+## 8. Prompt templates (story 9)
 
-## 8. Skills (`skills/`)
+A shared library in `packages/core` (so the app, the guide and the skills use the same text). Each template has an ID, a title, the step it belongs to, and variables (`{prefix}`, `{slice}`, `{feature}`).
 
-Each skill has a matching page in the user guide (§9).
+| Step | Example |
+|---|---|
+| Connect | `/proman-mcp check initial setup for {prefix}` |
+| Write docs | `/project-mentor prepare the project docs for {prefix} from this idea: …` |
+| Plan slices | `/project-mentor make {prefix} ready for development: write the development plan and slices` |
+| Start a slice | `/project-mentor start {slice}: read the slice and its feature doc, then guide me through the instructions` |
+| Request review | `/project-mentor review {slice}: I've committed my work` |
+| Address review | `/project-mentor I've fixed the review comments on {slice}; review again` |
+| Stuck | `/learning-mentor I'm stuck on {slice}: …` |
+| Push | `/project-mentor {slice} is approved; check everything is resolved and help me push` |
 
-| Skill | State | Notes |
+Shown as: a **Next step** card on the project page and a **Next steps** dashboard widget (chosen from connection, docs, slices and reviews), a status-aware **Prompts** card on the slice page, and a **Prompts** page. The agent gets the same suggestions from `proman_next_step`. (Board cards stay uncluttered; their prompts are one click away on the slice page.)
+
+## 9. Skills (`skills/`)
+
+| Skill | Role | Uses ProMan |
 |---|---|---|
-| `proman-mcp` | Built from scratch (draft) | Guideline for agents to use ProMan; tool names finalized as MCP is built |
-| `project-mentor` | Awaiting original files | Revised alongside the app; must work without ProMan |
-| `learning-mentor` | Awaiting original files | Revised alongside the app |
+| `proman-mcp` | Everything needed to talk to the ProMan MCP: intent → tool table, handshake, sync, slices, statuses, report format. | Always |
+| `project-mentor` | Senior software engineer, architect and product manager. Writes and organizes docs (story 4), plans features and slices (5), reviews committed code and writes review files (6), suggests pushing once resolved (7). | Only if connected; otherwise works on files alone |
+| `learning-mentor` | Senior engineer as a mentor: explains, gives hints before answers, helps when stuck on a slice (8). | Optional (reads slice context if connected) |
 
-Install for use: symlink `skills/<name>` into `~/.claude/skills/` (and Antigravity's skills dir) so edits here apply immediately.
+Skills and their guide pages change together. The mentor skills are written from IDEA.md's instructions and build on the developer's earlier Tech Lead / Tutor versions (read-only source, low scaffolding, design-plan gate, 4-step loop).
 
-## 9. User guide (documentation site)
+## 10. User guide (`/guide`)
 
-New users need detailed docs for the app, the MCP server and the skills. The guide is part of the product, not an afterthought.
+Built into the Next.js app as MDX pages; works offline; can be exported as a static site. A "Guide" link in the sidebar, plus "?" links from screens to their pages.
 
-**Where:** a documentation section built into the Next.js app at **`/guide`** (MDX pages, React components). It ships with the app and works offline. The same pages can also be exported as a static site and hosted for people who haven't installed ProMan yet. (`/guide`, not `/docs`, so it isn't confused with a project's synced docs.)
-
-**Access:** a "Guide" link in the app sidebar, plus a contextual "?" link on each screen that opens the matching guide page (e.g. the Sync button links to *Syncing docs*).
-
-### Contents
 | Section | Pages |
 |---|---|
-| Getting started | What ProMan is · Install & run · Connect the MCP server (Claude Code, Antigravity, other clients) · Install the skills · Your first project in 10 minutes |
-| Concepts | Projects, prefixes and feature IDs · Lifecycle statuses · The `project-docs/` convention · How syncing works · Where data lives |
-| Using the app | Dashboard and customizing widgets · Creating a project and the idea note · Project page and connection checklist · Syncing docs · Docs reader · Features · Deadlines · Settings |
-| Skills | `proman-mcp` (triggers, every request it handles, sample conversations) · `project-mentor` (inputs from one line to full specs, what it produces, with/without ProMan) · `learning-mentor` |
-| MCP reference | One page per tool: purpose, arguments, example request/response, errors |
-| Workflows | End to end: idea → planning → ready → development → done · Adding a feature · Re-syncing after doc edits · Moving a project between machines |
-| Troubleshooting & FAQ | MCP not reachable · Link mismatch · Sync warnings · Resetting the database |
+| Getting started ✅ | What is ProMan · Install & run · Connect your agent · Install the skills · Your first project |
+| Concepts | Projects & prefixes · Features, slices & reviews · Lifecycle statuses · The `project-docs/` folder · How syncing works · Where data lives |
+| Using the app | Dashboard & widgets · Creating projects · Project page · Board & slices · Reviews · Prompts · Docs reader · Deadlines |
+| Skills | proman-mcp · project-mentor · learning-mentor |
+| Reference | MCP tools · File formats · Workflow: idea → done · Troubleshooting & FAQ |
 
-### Diagrams (inline SVG React components, light/dark aware)
-- System architecture: web app, MCP server, core, SQLite, local repo, agent
-- Connect handshake (sequence diagram for §5)
-- Project lifecycle state diagram (§4)
-- Docs sync flow: `project-docs/` → parser → features/docs → UI
-- How skills, agent and MCP interact (project-mentor → files → proman-mcp → sync)
+Diagrams are inline SVG (light/dark): architecture, connect handshake, lifecycle, sync flow, slice workflow (plan → build → review → push), skills ↔ agent ↔ MCP. Screenshots come from `pnpm screenshots` (demo data, dark and light).
 
-### Screenshots
-- Generated by a Playwright script (`scripts/screenshots`) against a seeded demo database, so they can be regenerated whenever the UI changes. Dark and light versions, stored in `apps/web/public/guide/`.
-- Annotated where useful (numbered callouts drawn as SVG overlays, not baked into the image).
+**Definition of done** for every feature: guide page written or updated, screenshots regenerated, diagrams adjusted.
 
-### Rules
-- **Definition of done** for every feature: its guide page is written or updated, with screenshots regenerated and diagrams adjusted if behaviour changed.
-- Skill files and their guide pages change together: a change to a skill updates its guide page in the same commit.
-- Written for a new user: task-first headings, numbered steps, copyable commands, an expected result after each step.
+## 11. Milestones
 
-## 10. Milestones **[PROPOSAL]**
+| # | Milestone | Scope | State |
+|---|---|---|---|
+| M0 | Foundation | Monorepo, design tokens, app shell, SQLite | ✅ |
+| M1 | Projects & connect | Create/list, statuses, idea note, link/verify, MCP server, `proman-mcp` v0.1 | ✅ basic |
+| M2 | Docs sync & dashboard | Parser, docs reader, Sync button, configurable widgets, deadlines | ✅ basic |
+| M3 | Guide foundation | `/guide` shell, diagrams, screenshot pipeline, Getting started | ✅ |
+| M4 | Slices & Kanban | Feature/slice model and parsing, file status writes, project board + global board, slice page, features tab with derived status, MCP slice tools, dashboard/deadlines on slices, demo data, guide updates | ✅ |
+| M5 | Reviews | Review files, slice review rounds with open/resolved comments, review widget, status flow in_review ↔ changes_requested → done | ✅ |
+| M6 | Prompts | Template library, Next-step card, slice prompt buttons, Prompts page | ✅ |
+| M7 | Skills | `project-mentor` and `learning-mentor` v1, `proman-mcp` review pass, skill guide pages | ✅ |
+| M8 | Guide complete | Concepts, Using the app, Reference sections; slice workflow + skills diagrams | ✅ |
+| M9 | Manual mode (no agent needed) | Everything the agent does can be done in the app: project settings page (edit name, idea, deadline; link, re-link and unlink a local folder; write `.proman.json`; create the `project-docs/` skeleton; delete the project), new feature and new slice forms that write the Markdown files, a Markdown editor for any doc (with the stale-file guard), Next-step card offers the in-app way next to the prompt, `pnpm demo` creates demo projects in your own database, guide pages for the manual path | ✅ |
+| **M10** | **Polish & integrations** | ⌘K palette, drizzle-kit migrations, GitHub PR widget, `/impeccable` critique/audit pass | **next** |
 
-1. **M0 Foundation** — monorepo, design tokens, app shell (sidebar, top bar), SQLite schema.
-2. **M1 Projects** — CRUD, prefix/ID, statuses, idea note, project page.
-3. **M2 MCP + connect** — MCP server, handshake (§5), `proman-mcp` skill v1.
-4. **M3 Docs sync** — parser, docs viewer, Sync button, features from front-matter.
-5. **M4 Dashboard** — widget registry, stats, in-progress features, deadlines, configurable layout.
-6. **M5 Integrations** — GitHub PR reviews widget, mentor-skill ↔ MCP polish.
-7. **M6 User guide** — `/guide` shell (MDX, sidebar, contextual help links), SVG diagram components, Playwright screenshot pipeline, all sections in §9 complete. Pages for M0–M5 features are written as each one lands; M6 finishes and reviews the whole guide.
+### Manual mode (M9)
 
-## 11. Progress
+ProMan must be fully usable without an agent or the MCP server. The MCP tools and the app call the same core functions, so every agent step has a UI equivalent:
 
-- 2026-12-03 — **M0 scaffold done**: pnpm monorepo; `packages/core` (schema, projects, link/verify, docs sync, dashboard queries); `packages/mcp` (10 tools, verified end-to-end over stdio); `apps/web` (dashboard with configurable widgets, projects list/create, project overview + idea note + connection checklist, docs reader with Sync button, features, deadlines). Also covers most of M1–M4 at a basic level.
-- 2026-12-04 — **Guide started (M6)**: `/guide` shell in apps/web (MDX, sidebar with planned pages marked Soon, prev/next, copyable code blocks, steps/callouts/result blocks); 4 SVG diagrams (architecture, connect handshake, lifecycle, docs sync); screenshot pipeline `pnpm screenshots` (demo repos + demo DB, Playwright on installed Chrome, 11 screens × dark/light); Getting started section written (5 pages); Guide link in sidebar + contextual help on the project page.
-- Next: drizzle-kit migrations, project edit/delete UI, ⌘K palette, drag-resize dashboard grid, GitHub PR widget (M5), `/impeccable critique` pass on each screen, guide pages for Concepts, Using the app, Skills and MCP reference (M6).
+| Agent step | In the app |
+|---|---|
+| `proman_link_project` + write `.proman.json` + `proman_verify_link` | Project → **Settings** → Local folder: Link (writes the manifest, shows the checklist), Unlink |
+| project-mentor scaffolds `project-docs/` | Settings → **Create project-docs** (writes only missing files, never overwrites) |
+| project-mentor writes a feature doc | Features tab → **New feature** |
+| `proman_next_slice_id` + write slice file | Board → **New slice** (reserves the ID, writes the file, syncs) |
+| Editing any doc | Docs reader → **Edit** / **New doc** (refuses if the file changed since the last sync) |
+| `proman_set_slice_status`, `proman_set_review_comment`, `proman_sync_docs` | Already in the app (board, review checkboxes, Sync docs) |
 
-## 12. Open questions
-- Remainder of the original plan (step 5+). 
-- Confirm stack (§6), docs folder name (§3), statuses (§4).
-- Single user only, or multi-user later? (affects auth/DB choice)
+The files stay the source of truth: every form writes Markdown into the repo, then syncs.
+
+## 12. Progress log
+
+- 2026-12-03 — M0–M2 scaffold: core, MCP (10 tools, verified over stdio), web app (dashboard, projects, project page, docs reader, features, deadlines).
+- 2026-12-04 — M3: `/guide` with Getting started (5 pages), 4 SVG diagrams, screenshot pipeline (11 screens × dark/light), Guide link + contextual help. Initial commit `a6fe5d6`.
+- 2026-12-04 — Plan revised for IDEA.md steps 5–9 (slices, Kanban, reviews, push, learning-mentor, prompt templates). Features no longer carry IDs/status; slices do.
+- 2026-12-04 — M4: slices in `project-docs/slices/`, derived feature state, schema v2 migration (`PRAGMA user_version`), project + global Kanban (drag, keyboard menu, writes `status:` to the file), slice page, Features tab, MCP tools `proman_list_slices` / `get_slice` / `next_slice_id` / `set_slice_status` (14 tools), dashboard and deadlines on slices. Guide: walkthrough rewritten for slices, new *Board & slices* page, 3 new screenshots (14 × dark/light), sync diagram updated. proman-mcp skill v0.2. Next: M5 Reviews.
+- 2026-12-04 — M5: review rounds in `project-docs/reviews/<slice>-review-<n>.md` (verdict, commit, `## Comments` checklist with must/should/nit), schema v3 `reviews` table rebuilt on sync, comment ticking from the app writes `[x]` to the file (with a stale-file check), Reviews section on the slice page, open-comment badge on board cards, Reviews dashboard widget. MCP: `proman_list_reviews`, `proman_set_review_comment`, reviews + next round in `proman_get_slice` (16 tools, v0.3.0). Guide: *Reviews* page, walkthrough step, `slice-review` screenshot. proman-mcp skill v0.3. Next: M6 Prompts.
+- 2026-12-04 — M6: prompt library in core (`@proman/core/prompts`, 14 templates in 6 steps, `fillPrompt`, `suggestNextSteps`), copyable `PromptBox`, Prompts page (sidebar, project picker fills the prefix), Next step card on the project overview, Next steps dashboard widget, status-aware Prompts card on the slice page. MCP `proman_next_step` (17 tools, v0.4.0). Guide: *Prompts* page that renders the library itself, walkthrough note, `prompts` screenshot. proman-mcp skill v0.4. Next: M7 Skills.
+- 2026-12-04 — M7: `project-mentor` v1 (your Tech Lead skill extended with the IDEA.md roles: write docs, plan slices, start with a design-plan gate, review → review files, re-review, ship; references for docs, slices, review, ProMan, handoff; `templates/instructions.md`), `learning-mentor` v1 (4-step loop kept, plus slice context, hint ladder, "teach me what this slice needs"), `proman-mcp` v1 review pass (fixed `slice` parameter name, ISO `dueBefore`, error reporting, project vs slice transitions). Verified: front-matter parses, every tool and reference file exists, files built from the templates sync with zero warnings. Guide: three skill pages, slice workflow diagram. Next: M8 Guide complete.
+- 2026-12-04 — M8: guide complete. Concepts (projects & prefixes, features/slices/reviews, lifecycle statuses, the project-docs folder, how syncing works, where data lives), Using the app (dashboard & widgets, creating projects, the project page, syncing docs with the full warnings table, docs reader, features & deadlines), Reference (all 17 MCP tools with parameters, returns and common errors; workflow idea → done with the prompt for each step; troubleshooting & FAQ). New skills ↔ agent ↔ MCP diagram. Every guide page is now ready; a script checked that all `/guide` links and anchors resolve. Screenshots regenerated, typecheck and build pass. Next: M9 Polish & integrations.
+- 2026-12-04 — M9: manual mode. ProMan no longer needs an agent: project **Settings** tab (rename, deadline, idea; link / change / unlink a folder with the manifest check; write `.proman.json`; **Create project-docs** writes only missing files; delete with typed prefix), **New feature** (also updates `features/README.md`), **New slice** (reserves the ID, writes the slice file, opens it), a Markdown **doc editor** (Edit / New doc / Edit file on slices) with the stale-file guard, keeping the user's text and offering *Overwrite the file*; forms submit without resetting so a refused save loses nothing. Next-step card shows a **No agent?** link per step. Core: `manual.ts` (`connectFolder`, `unlinkProject`, `scaffoldDocs`, `createFeature`, `createSlice`, `saveDoc`, `renameProject`, `writeManifest`). `pnpm demo` adds Demo: Todo App (DEMO) and Demo: Recipe Box (RECIPE) to the real database. Guide: new *Project settings* and *Without an agent* pages, two-ways diagram, updates across 10 pages, 3 new screenshots. Verified the whole flow in the browser on a scratch project. Next: M10.
+
+## 13. Open questions
+- GitHub PR widget: read via `gh` CLI or a personal token? (M10)
+- Single user only, or multi-user later? (assumed single user)

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./schema-public": "./src/constants.ts" },
+  "exports": { ".": "./src/index.ts", "./schema-public": "./src/constants.ts", "./prompts": "./src/prompts.ts" },
   "scripts": { "typecheck": "tsc -p ." },
   "dependencies": {
     "@libsql/client": "^0.18.0",

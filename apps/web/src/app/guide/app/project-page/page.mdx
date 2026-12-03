@@ -1,0 +1,45 @@
+export const metadata = { title: "The project page" };
+
+# The project page
+
+Click a project anywhere to open it. Every project page has the same header and five tabs.
+
+<Screenshot name="project-overview" alt="Project Overview with the README on the left and Next step, Connection and Details cards on the right." />
+
+## Header
+
+- **Sync docs** re-reads the repo's `project-docs/` folder. See [Syncing docs](/guide/app/sync).
+- **Status menu** changes the project's [lifecycle status](/guide/concepts/statuses).
+
+## Tabs
+
+| Tab | Shows |
+|---|---|
+| **Overview** | The project's README (or its idea note, before there are docs), plus the side cards below. |
+| **Board** | Slices as cards in status columns. See [Board & slices](/guide/app/board). |
+| **Features** | Each feature with its state and its slices. See [Features & deadlines](/guide/app/features). |
+| **Docs** | Every synced doc, with an editor. See [Docs reader](/guide/app/docs-reader). |
+| **Settings** | Name, deadline, idea note, the linked folder, and deleting the project. See [Project settings](/guide/app/settings). |
+
+## Overview side cards
+
+**Next step.** The prompt to give your agent now, chosen from the project's state, plus alternatives. Under it, a **No agent?** link opens the screen that does the same in the app. See [Prompts](/guide/app/prompts) and [Using ProMan without an agent](/guide/app/manual).
+
+**Connection.** A checklist of the link to your repo:
+
+| Check | If it fails |
+|---|---|
+| Linked folder | Not linked yet, or the folder moved. Link it in **Settings**, or connect from your agent. |
+| `project-docs/README.md` | The project has no docs yet. Press **Create project-docs** in Settings, or ask project-mentor to write them. |
+| `project-docs/.proman.json` | The link file is missing. Settings → **Write .proman.json** writes it. |
+| `features/`, `slices/` | Not planned yet. These are warnings, not errors. |
+
+When something is wrong, the card has a button that opens **Settings**.
+
+**Details.** Project ID, prefix, local folder, last sync and creation date, plus the project **deadline**: pick a date and press **Save**. To rename the project, use **Settings**.
+
+## Before there are docs
+
+Until `project-docs/README.md` is synced, the Overview shows an **Idea** editor. Write or change the idea and press **Save idea**. Once the README exists, it takes over the page, and the original idea stays available under *Original idea note*.
+
+<Screenshot name="project-idea" alt="Overview of a new project showing the idea editor and a Next step card." />

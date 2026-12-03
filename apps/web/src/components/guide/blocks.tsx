@@ -7,9 +7,9 @@ export function Steps({ children }: { children: ReactNode }) {
   return <ol className="guide-steps">{children}</ol>;
 }
 
-export function Step({ title, children }: { title: ReactNode; children?: ReactNode }) {
+export function Step({ title, id, children }: { title: ReactNode; id?: string; children?: ReactNode }) {
   return (
-    <li className="guide-step">
+    <li className="guide-step scroll-mt-20" id={id}>
       <p className="guide-step-title">{title}</p>
       {children}
     </li>

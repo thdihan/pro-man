@@ -1,0 +1,53 @@
+export const metadata = { title: "Syncing docs" };
+
+# Syncing docs
+
+Syncing reads your repo's `project-docs/` folder into ProMan. How it works under the hood is on [How syncing works](/guide/concepts/sync); this page is the how-to.
+
+## Sync from the app
+
+<Steps>
+  <Step title="Open the project">
+  Any tab works.
+  </Step>
+  <Step title="Press Sync docs">
+  <Result>A message next to the button says what was read: *Synced 23 docs, 5 features, 8 slices, 4 reviews*, with any changes since last time (+ added, ~ changed, − removed). Problems are listed underneath.</Result>
+  </Step>
+</Steps>
+
+<Screenshot name="project-synced" alt="Docs tab after pressing Sync docs, with the confirmation message next to the button." />
+
+## Sync from your agent
+
+```text
+/proman-mcp sync docs for TODO
+```
+
+The skills also sync on their own after writing docs, slices or reviews, when ProMan is connected.
+
+## If the sync fails
+
+| Message | Fix |
+|---|---|
+| *Project is not linked to a local folder.* | Connect the repo first: `/proman-mcp check initial setup for TODO`. |
+| *project-docs/ not found in …* | The folder doesn't exist yet, or the repo moved. Create the docs (ask project-mentor) or reconnect. |
+
+## Warnings
+
+Warnings don't stop the sync; they point at a file ProMan skipped or had to guess about.
+
+| Warning | What to do |
+|---|---|
+| *invalid front-matter, shown as plain text* | The `---` block at the top isn't valid YAML. A common cause is a colon in a value; wrap the value in quotes. |
+| *README.md is missing; it is the project's entry point* | Add `project-docs/README.md`. |
+| *slice needs an "id" like TODO-1* | Add `id:` to the slice's front-matter. The file is skipped until then. |
+| *duplicate slice id TODO-3, skipped* | Two files share an ID; renumber one (ask the agent for the next free ID). |
+| *id X-1 does not use prefix TODO* | The slice is kept, but its ID uses another project's prefix. Rename it to avoid confusion. |
+| *unknown status "…", using backlog* | Use one of the [slice statuses](/guide/concepts/statuses#slice-statuses). |
+| *slice TODO-3 has no "feature"* | Add `feature: <slug>` to the slice. |
+| *feature "x" has no features/x.md* | Create the feature doc or fix the slice's `feature:` value. |
+| *feature docs no longer use "id"/"status"* | The project uses an older format. Move that work into slice files. |
+| *review needs "slice" and "round"* | Add them to the review's front-matter, or name the file like `TODO-3-review-1.md`. |
+| *duplicate review round* | Two files claim the same round of the same slice; renumber one. |
+| *unknown verdict "…", using commented* | Use `changes_requested`, `approved` or `commented`. |
+| *review is for TODO-9, but there is no slice with that id* | The slice was renamed or deleted; fix the review's `slice:`. |

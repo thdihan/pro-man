@@ -1,7 +1,7 @@
 "use client";
 
 import type { ProjectStatus } from "@proman/core";
-import { BookOpen, CalendarClock, FolderKanban, LayoutDashboard, ListChecks } from "lucide-react";
+import { BookOpen, CalendarClock, FolderKanban, KanbanSquare, LayoutDashboard, MessageSquareText } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { StatusDot } from "./status";
@@ -10,8 +10,9 @@ import { cx } from "./ui";
 const NAV = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects", icon: FolderKanban },
-  { href: "/features", label: "Features", icon: ListChecks },
+  { href: "/board", label: "Board", icon: KanbanSquare },
   { href: "/deadlines", label: "Deadlines", icon: CalendarClock },
+  { href: "/prompts", label: "Prompts", icon: MessageSquareText },
 ];
 
 type SidebarProject = { id: string; name: string; prefix: string; status: ProjectStatus };

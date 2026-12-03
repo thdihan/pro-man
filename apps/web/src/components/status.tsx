@@ -1,5 +1,5 @@
-import type { FeatureStatus, ProjectStatus } from "@proman/core";
-import { FEATURE_STATUS_META, PROJECT_STATUS_META, relativeDue } from "@/lib/status";
+import type { FeatureState, ProjectStatus, ReviewVerdict, SliceStatus } from "@proman/core/schema-public";
+import { FEATURE_STATE_META, PROJECT_STATUS_META, relativeDue, REVIEW_VERDICT_META, SLICE_STATUS_META } from "@/lib/status";
 import { Chip, cx } from "./ui";
 
 export function ProjectStatusChip({ status }: { status: ProjectStatus }) {
@@ -7,8 +7,18 @@ export function ProjectStatusChip({ status }: { status: ProjectStatus }) {
   return <Chip color={m.color} label={m.label} />;
 }
 
-export function FeatureStatusChip({ status }: { status: FeatureStatus }) {
-  const m = FEATURE_STATUS_META[status];
+export function SliceStatusChip({ status }: { status: SliceStatus }) {
+  const m = SLICE_STATUS_META[status];
+  return <Chip color={m.color} label={m.label} />;
+}
+
+export function FeatureStateChip({ state }: { state: FeatureState }) {
+  const m = FEATURE_STATE_META[state];
+  return <Chip color={m.color} label={m.label} />;
+}
+
+export function VerdictChip({ verdict }: { verdict: ReviewVerdict }) {
+  const m = REVIEW_VERDICT_META[verdict];
   return <Chip color={m.color} label={m.label} />;
 }
 

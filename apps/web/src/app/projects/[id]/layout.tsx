@@ -9,7 +9,8 @@ import { ProjectTabs } from "./tabs";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
-    return { title: (await getProject(id)).name };
+    const name = (await getProject(id)).name;
+    return { title: { default: name, template: `%s · ${name} · ProMan` } };
   } catch {
     return { title: "Project" };
   }

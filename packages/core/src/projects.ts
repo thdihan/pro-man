@@ -1,9 +1,9 @@
 import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import { getDb } from "./db.ts";
-import { DOCS_DIR } from "./sync.ts";
+import { DOCS_DIR } from "./constants.ts";
 import { PROJECT_STATUSES, projects, type Project, type ProjectStatus } from "./schema.ts";
 
 const nano = customAlphabet("0123456789abcdefghijklmnopqrstuvwxyz", 10);
@@ -91,18 +91,6 @@ export async function deleteProject(id: string): Promise<void> {
   await db.delete(projects).where(eq(projects.id, id));
 }
 
-/** Reserves the next feature key, e.g. TODO-13. */
-export async function nextFeatureId(idOrPrefix: string): Promise<string> {
-  const db = await getDb();
-  const p = await getProject(idOrPrefix);
-  const [row] = await db
-    .update(projects)
-    .set({ featureSeq: sql`${projects.featureSeq} + 1` })
-    .where(eq(projects.id, p.id))
-    .returning({ seq: projects.featureSeq, prefix: projects.prefix });
-  return `${row!.prefix}-${row!.seq}`;
-}
-
 /* ---------- linking (connect handshake) ---------- */
 
 export async function linkProject(id: string, localPath: string): Promise<Project> {
@@ -138,8 +126,10 @@ export async function verifyLink(id: string): Promise<{ project: Project; ready:
   checks.push({ ok: readme, level: readme ? "ok" : "error", label: `${DOCS_DIR}/README.md ${readme ? "found" : "missing"}` });
   const manifest = existsSync(join(docsDir, ".proman.json"));
   checks.push({ ok: manifest, level: manifest ? "ok" : "warn", label: `${DOCS_DIR}/.proman.json ${manifest ? "found" : "missing"}` });
-  const features = existsSync(join(docsDir, "features"));
-  checks.push({ ok: features, level: features ? "ok" : "warn", label: `${DOCS_DIR}/features/ ${features ? "found" : "missing"}` });
+  for (const dir of ["features", "slices"]) {
+    const found = existsSync(join(/*turbopackIgnore: true*/ docsDir, dir));
+    checks.push({ ok: found, level: found ? "ok" : "warn", label: `${DOCS_DIR}/${dir}/ ${found ? "found" : "missing"}` });
+  }
   return { project: p, ready: checks.every((c) => c.level !== "error"), checks };
 }
 

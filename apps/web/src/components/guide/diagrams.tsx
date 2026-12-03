@@ -257,13 +257,13 @@ export function LifecycleDiagram() {
 
 export function SyncFlowDiagram() {
   const m = "sync-arrow";
-  const files = ["project-docs/", "  README.md", "  architecture/stack.md", "  features/", "    TODO-1-auth.md", "    TODO-2-lists.md"];
+  const files = ["project-docs/", "  README.md", "  features/", "    task-lists.md", "  slices/", "    TODO-3-reorder.md"];
   return (
     <Svg
       w={830}
       h={250}
       title="Docs sync"
-      desc="The Sync docs button or the proman_sync_docs tool reads every Markdown file in project-docs. All files become readable docs with README.md as the project overview; files in features/ with an id in their front-matter become tracked features. Both appear in the app."
+      desc="The Sync docs button or the proman_sync_docs tool reads every Markdown file in project-docs. All files become readable docs with README.md as the project overview; files in features/ become features, and files in slices/ with an id in their front-matter become slice cards on the board. All of it appears in the app."
     >
       <Defs id={m} />
       <g>
@@ -285,13 +285,132 @@ export function SyncFlowDiagram() {
       <Arrow d="M212,134 H266" marker={m} />
 
       <Box x={490} y={60} w={160} h={56} title="Docs" sub="README.md = overview" />
-      <Box x={490} y={156} w={160} h={56} title="Features" sub="features/*.md with id:" />
+      <Box x={490} y={156} w={160} h={56} title="Features & slices" sub="features/ · slices/" />
       <Arrow d="M440,134 H462 V88 H486" marker={m} />
       <Arrow d="M440,134 H462 V184 H486" marker={m} />
 
-      <Box x={690} y={104} w={130} h={60} title="App" sub="Overview · Docs · Dashboard" />
+      <Box x={690} y={104} w={130} h={60} title="App" sub="Board · Docs · Dashboard" />
       <Arrow d="M650,88 H668 V128 H686" marker={m} />
       <Arrow d="M650,184 H668 V140 H686" marker={m} />
+    </Svg>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+
+export function SliceWorkflowDiagram() {
+  const m = "flow-arrow";
+  const steps = [
+    { title: "Write docs", sub: "project-mentor", file: "features/*.md", mine: false },
+    { title: "Plan slices", sub: "project-mentor", file: "slices/ + plan", mine: false },
+    { title: "Build", sub: "you", file: "your commits", mine: true },
+    { title: "Review", sub: "project-mentor", file: "reviews/*.md", mine: false },
+    { title: "Push", sub: "you", file: "git push", mine: true },
+  ];
+  const x = (i: number) => 10 + i * 170;
+  return (
+    <Svg
+      w={830}
+      h={250}
+      title="Slice workflow"
+      desc="project-mentor writes the docs and plans slices. You build each slice and commit it. project-mentor reviews it and writes a review file; if changes are requested you go back to building, otherwise you push. When you're stuck while building, learning-mentor helps with hints and examples, then hands back."
+    >
+      <Defs id={m} />
+      <Arrow d={`M${x(3) + 70},40 V18 H${x(2) + 70} V36`} marker={m} />
+      <Label x={(x(2) + x(3)) / 2 + 70} y={12}>changes requested</Label>
+      {steps.map((s, i) => (
+        <g key={s.title}>
+          <Box x={x(i)} y={40} w={140} h={56} title={s.title} sub={s.sub} mine={s.mine} mono={!s.mine} />
+          <Label x={x(i) + 70} y={118} mono>
+            {s.file}
+          </Label>
+          {i < steps.length - 1 && <Arrow d={`M${x(i) + 140},68 H${x(i + 1) - 4}`} marker={m} />}
+        </g>
+      ))}
+      <Box x={x(2)} y={176} w={140} h={50} title="learning-mentor" sub="hints, not answers" />
+      <Arrow d={`M${x(2) + 55},126 V172`} marker={m} dashed />
+      <Arrow d={`M${x(2) + 85},176 V130`} marker={m} dashed />
+      <Label x={x(2) + 50} y={154} anchor="end">stuck?</Label>
+      <Label x={x(2) + 92} y={154} anchor="start">back to the slice</Label>
+    </Svg>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+
+export function SkillsDiagram() {
+  const m = "skills-arrow";
+  const skills = [
+    { title: "proman-mcp", sub: "tools & conventions" },
+    { title: "project-mentor", sub: "docs, slices, reviews" },
+    { title: "learning-mentor", sub: "hints, not answers" },
+  ];
+  return (
+    <Svg
+      w={830}
+      h={290}
+      title="Skills, agent and MCP"
+      desc="You type a prompt into your agent. The agent loads three skills. proman-mcp tells it which ProMan MCP tool to call; the MCP server reads and writes the ProMan database that the web app shows. project-mentor writes docs, slices and reviews as Markdown in your repo's project-docs folder, and ProMan reads that folder when you sync. Every skill works without ProMan."
+    >
+      <Defs id={m} />
+      <Box x={10} y={118} w={110} h={52} title="You" sub="a prompt" mine />
+      <Arrow d="M120,144 H176" marker={m} />
+
+      <rect x={180} y={20} width={220} height={250} rx={10} fill={C.canvas} stroke={C.hair} strokeDasharray="4 3" />
+      <text x={290} y={44} textAnchor="middle" fill={C.ink} fontSize={13} fontWeight={600} fontFamily={C.font}>
+        Your agent
+      </text>
+      <text x={290} y={60} textAnchor="middle" fill={C.subtle} fontSize={11} fontFamily={C.font}>
+        Claude Code, Codex, …
+      </text>
+      {skills.map((s, i) => (
+        <Box key={s.title} x={200} y={76 + i * 62} w={180} h={48} title={s.title} sub={s.sub} />
+      ))}
+
+      <Box x={470} y={74} w={160} h={52} title="MCP server" sub="stdio · proman_*" mono />
+      <Arrow d="M380,100 H466" marker={m} />
+      <Label x={423} y={92}>calls</Label>
+
+      <Box x={680} y={74} w={140} h={52} title="ProMan" sub="app + database" />
+      <Arrow d="M630,100 H676" marker={m} />
+
+      <Box x={470} y={196} w={160} h={52} title="Your repo" sub="project-docs/*.md" mine mono />
+      <Arrow d="M380,162 C430,162 420,222 466,222" marker={m} />
+      <Label x={432} y={262}>writes Markdown</Label>
+      <Arrow d="M630,222 H750 V130" marker={m} />
+      <Label x={690} y={214}>sync reads</Label>
+
+      <Legend x={10} y={270} />
+    </Svg>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+
+export function TwoWaysDiagram() {
+  const m = "two-ways-arrow";
+  return (
+    <Svg
+      w={760}
+      h={250}
+      title="Two ways to work"
+      desc="You can work through your agent, whose skills call the MCP server and write Markdown, or through the ProMan app's forms: Settings, New feature, New slice and the doc editor. Both write project-docs in your repo. ProMan reads that folder when you sync and shows it on the board, features and docs pages."
+    >
+      <Defs id={m} />
+      <Box x={10} y={98} w={100} h={52} title="You" mine />
+      <Box x={180} y={30} w={190} h={56} title="Your agent + skills" sub="prompts, MCP tools" mine />
+      <Box x={180} y={162} w={190} h={56} title="ProMan app" sub="Settings, forms, editor" />
+      <Arrow d="M110,116 C140,116 145,58 176,58" marker={m} />
+      <Arrow d="M110,132 C140,132 145,190 176,190" marker={m} />
+      <Box x={440} y={96} w={150} h={56} title="Your repo" sub="project-docs/*.md" mine mono />
+      <Arrow d="M370,58 C405,58 405,112 436,112" marker={m} />
+      <Arrow d="M370,190 C405,190 405,136 436,136" marker={m} />
+      <Label x={405} y={50}>writes</Label>
+      <Label x={405} y={210}>writes</Label>
+      <Box x={640} y={96} w={110} h={56} title="ProMan" sub="board, docs" />
+      <Arrow d="M590,124 H636" marker={m} />
+      <Label x={613} y={116}>sync</Label>
+      <Legend x={10} y={232} />
     </Svg>
   );
 }

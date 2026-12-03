@@ -1,0 +1,72 @@
+export const metadata = { title: "Project settings" };
+
+# Project settings
+
+A project's **Settings** tab is where you change its details, link it to a folder on your computer, and delete it. Everything here works without an agent.
+
+<Screenshot name="project-settings" alt="Settings tab with a General card (name, prefix, deadline, idea note), a Local folder card with the folder path, buttons and a checklist, and a Delete project card." />
+
+## General
+
+| Field | Notes |
+|---|---|
+| **Name** | Change it any time. |
+| **Prefix** | Read-only. It's part of every slice ID and slice file name, so it can't change. See [Projects & prefixes](/guide/concepts/projects). |
+| **Deadline** | Optional. Shows under Deadlines and on the dashboard. |
+| **Idea note** | Markdown. Shown on the Overview until `project-docs/README.md` exists. |
+
+Press **Save changes**.
+
+## Local folder
+
+ProMan reads your docs from `project-docs/` inside the project's repo. Linking tells it where that repo is.
+
+<Steps>
+  <Step title="Enter the repo's path and press Link folder">
+
+  Use the absolute path to the repo root, for example `/Users/you/Developer/todo-app`. To find it, `cd` into the repo in a terminal and run `pwd`.
+
+  <Result>ProMan links the folder and, if `project-docs/` exists, writes `project-docs/.proman.json`. The checklist below the buttons updates.</Result>
+
+  </Step>
+  <Step title="No project-docs yet? Press Create project-docs">
+
+  ProMan creates the standard files, using your idea note as the README's pitch, then syncs:
+
+  ```text
+  project-docs/
+  ├── README.md                    ← the project's main page in ProMan
+  ├── .proman.json                 ← the link file
+  ├── overview/vision.md
+  ├── architecture/stack.md
+  ├── features/README.md
+  ├── planning/development-plan.md
+  ├── slices/
+  └── reviews/
+  ```
+
+  It only creates files that are missing; it never overwrites one.
+
+  </Step>
+  <Step title="Commit project-docs/">
+
+  Commit the folder, `.proman.json` included, so the link survives a fresh clone.
+
+  </Step>
+</Steps>
+
+Other buttons:
+
+- **Change folder**: the repo moved. Enter the new path.
+- **Write .proman.json**: shown when `project-docs/` exists but the link file doesn't.
+- **Unlink**: ProMan forgets the folder and the docs, slices and reviews it read from it. Your files are not touched; link again and sync to get everything back.
+
+<Callout type="warning" title="One folder, one project">
+A folder can be linked to only one project. If its `.proman.json` names another project, ProMan refuses and tells you which one. Delete that file only if you really mean to move the folder to this project.
+</Callout>
+
+## Delete project
+
+Type the project's prefix and press **Delete project**. ProMan removes the project and everything it synced. The files in your repo stay where they are.
+
+Next: [Using ProMan without an agent](/guide/app/manual) walks through a whole project this way.

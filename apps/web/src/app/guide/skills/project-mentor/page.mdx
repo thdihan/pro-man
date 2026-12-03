@@ -1,0 +1,60 @@
+export const metadata = { title: "project-mentor" };
+
+# project-mentor
+
+`project-mentor` is a senior software engineer, software architect and product manager in one skill. It takes a project from a rough idea to shipped code, one slice at a time, and it **guides** you instead of writing your code: you build every slice yourself, and it plans, gates and reviews the work.
+
+It works with or without ProMan. Everything it produces is plain Markdown in your repo's `project-docs/` folder. When ProMan is connected, it also syncs those files and moves slices across the board for you.
+
+<Figure caption="Who does what, from idea to push.">
+  <SliceWorkflowDiagram />
+</Figure>
+
+## What it does
+
+| You ask | It does |
+|---|---|
+| `/project-mentor prepare the project docs for TODO from this idea: …` | Turns a one-liner or pages of notes into an organized doc set: README, vision & scope, tech stack, decisions (ADRs), one doc per feature. Asks at most three questions; anything it assumes is listed under *Open questions*. |
+| `/project-mentor make TODO ready for development` | Breaks the features into vertical slices, each with a goal, scope, instructions, 3–5 acceptance criteria and constraints, plus a development plan in build order. |
+| `/project-mentor start TODO-3` | Walks you through the slice, sets it to *In progress*, then asks for your **design plan** before you write code: which files, data flow, edge cases. It points out gaps with questions rather than answers. |
+| `/project-mentor review TODO-3: I've committed my work` | Reviews the commit like a senior engineer and writes `reviews/TODO-3-review-1.md` with `must` / `should` / `nit` comments. The slice moves to *Changes requested* or *Done*. |
+| `/project-mentor I've fixed the review comments on TODO-3; review again` | Ticks the comments you fixed, writes the next round, and approves when nothing blocking is left. |
+| `/project-mentor TODO-3 is approved; check everything is resolved and help me push` | Checks that the review is resolved, the tests pass and the tree is clean, then gives you the exact push commands. It pushes only if you ask. |
+
+Every one of these is on the [Prompts](/guide/app/prompts) page and, where it fits, on the project's **Next step** card and the slice page.
+
+## Rules it follows
+
+- **Your code is yours.** It never edits application source files. It writes only inside `project-docs/` (docs, slices, reviews). If you really want generated code, type `OVERRIDE: GENERATE FULL CODE`.
+- **Your conventions are law.** It reads `instructions.md` (or `AGENTS.md`, `CLAUDE.md`, the README) first and holds plans and reviews to them. No `instructions.md` yet? It offers a template to fill in.
+- **One slice at a time.** Each slice is small enough to build, commit and review in one sitting, and leaves the app working.
+- **Low scaffolding.** You get requirements and acceptance criteria, not boilerplate. If you hit something you don't know yet, it sends you to [learning-mentor](/guide/skills/learning-mentor).
+
+## What a good review looks like
+
+<Screenshot name="slice-review" alt="A review round on the slice page with a summary and comments tagged must, should and nit, each pointing to a file and line." />
+
+- `must`: a bug, an unmet acceptance criterion, or a security or data-loss risk. Blocks approval.
+- `should`: design, naming, a missing test, an accessibility gap. Fix it, or agree to defer it as a new slice.
+- `nit`: optional polish.
+
+Each comment names the file and line, says why it matters and gives a direction, without pasting the finished code. More in [Reviews](/guide/app/reviews).
+
+## Without ProMan
+
+Everything above works on files alone. Slice IDs come from the highest number already in `slices/`, statuses are edited in each slice file's front-matter, and at the end it says *"ProMan not connected; docs saved locally."* Connect later and one sync brings it all into the app.
+
+## Files in the skill
+
+```text
+skills/project-mentor/
+├── SKILL.md                 # modes and rules
+├── references/
+│   ├── docs.md              # doc set layout and templates
+│   ├── slices.md            # slicing rules, slice and plan templates
+│   ├── review.md            # checklist, severities, review file template
+│   ├── proman.md            # when to call which ProMan tool
+│   └── handoff.md           # to and from learning-mentor
+└── templates/
+    └── instructions.md      # starter for your project's conventions
+```

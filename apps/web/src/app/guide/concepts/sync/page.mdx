@@ -1,0 +1,41 @@
+export const metadata = { title: "How syncing works" };
+
+# How syncing works
+
+Syncing copies what's in your repo's `project-docs/` folder into ProMan. Your files are the source of truth; ProMan's copy is rebuilt from them each time.
+
+<Figure caption="One sync: read every Markdown file, then rebuild docs, features, slices and reviews.">
+  <SyncFlowDiagram />
+</Figure>
+
+## What happens during a sync
+
+1. ProMan walks `project-docs/` and reads every `.md` file. Hidden files and folders (starting with `.`) and `node_modules` are skipped.
+2. Each file is stored as a doc. Files that haven't changed since last time are recognized and left alone.
+3. Files in `features/`, `slices/` and `reviews/` are also read as features, slices and reviews using their front-matter.
+4. Anything that no longer exists in the folder is removed from ProMan: a deleted slice file means a deleted card.
+5. ProMan reports what it found, plus a warning for anything it couldn't make sense of.
+
+## When to sync
+
+- After you edit docs yourself: press **Sync docs** on the project page.
+- After the agent writes docs: the skills sync for you when ProMan is connected; otherwise ask `sync docs`.
+- After pulling changes someone else made.
+
+ProMan doesn't watch the folder, so nothing changes in the app until you sync.
+
+## Writes go the other way
+
+A few actions change your files directly and update ProMan at the same time, so no sync is needed:
+
+| Action | Changes |
+|---|---|
+| Moving a slice (board, slice page, or agent) | The slice file's `status:` line |
+| Ticking a review comment | That comment's `[ ]` → `[x]` |
+| Connecting (done by your agent) | Writes `.proman.json` |
+
+Before writing, ProMan checks the file still matches what it last read (the slice's `id`, the comment's text). If you edited the file in between, it refuses and asks you to sync first, so your edit is never overwritten.
+
+## Warnings
+
+A sync never fails because of one bad file. It skips or adjusts what it can't read and tells you. The full list is on [Syncing docs](/guide/app/sync#warnings).

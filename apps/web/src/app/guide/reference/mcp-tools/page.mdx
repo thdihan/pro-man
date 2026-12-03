@@ -1,0 +1,67 @@
+export const metadata = { title: "MCP tools" };
+
+# MCP tools
+
+ProMan's MCP server (v0.4.0) has 17 tools. You rarely call them by name: the [proman-mcp skill](/guide/skills/proman-mcp) picks the right one from what you say. This page is the reference for when you want to know exactly what a tool does.
+
+<Callout title="Conventions">
+- `project` accepts the project id (`prj_…`) or its prefix (`TODO`).
+- `slice` is a slice ID such as `TODO-3`, in any letter case.
+- Every tool returns JSON. A failed call returns a plain error message instead, such as *No slice TODO-9 in TODO. Sync docs if you just created it.*
+- Tools that change a slice or a review comment write the Markdown file first, then update ProMan.
+</Callout>
+
+## Setup
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `proman_health` | none | `ok`, `version`, `database` path, `tools` list. Call it first in every session. |
+| `proman_link_project` | `project`, `localPath` (absolute repo root) | The project, plus a `manifest` to write to `project-docs/.proman.json`. |
+| `proman_verify_link` | `project` | `ready` and a `checks` list: project, linked folder, `README.md`, `.proman.json`, and the `overview/`, `features/`, `slices/` folders. |
+| `proman_sync_docs` | `project` | Counts (`docs`, `added`, `updated`, `removed`, `features`, `slices`, `reviews`), `warnings`, `syncedAt`. See [Syncing docs](/guide/app/sync#warnings). |
+
+## Projects
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `proman_list_projects` | `status?` | Projects, newest activity first: id, name, prefix, status, local path, last sync. |
+| `proman_get_project` | `project` | The project with its idea note and its synced doc list. |
+| `proman_create_project` | `name`, `prefix`, `idea?` | The new project, in the `idea` status. The prefix is 2–8 characters, starts with a letter, and must be unique. |
+| `proman_set_project_status` | `project`, `status` | The updated project. Statuses: [Lifecycle statuses](/guide/concepts/statuses). |
+
+## Features and slices
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `proman_list_features` | `project?` | Each feature's slug, title, derived state, `slices` (e.g. `2/5 done`), due date, priority and doc path. |
+| `proman_list_slices` | `project?`, `status?`, `feature?` (slug), `dueBefore?` (ISO date) | Slices in plan order: id, title, status, feature, priority, due, acceptance (`3/5`), file, and the latest `review` (round, verdict, open must/should count). |
+| `proman_get_slice` | `project`, `slice` | The slice's full Markdown, its feature doc, the other slices in that feature, every review round with its comments, and `nextReview` (`round`, `file`) for writing the next review. |
+| `proman_next_slice_id` | `project` | `{ id: "TODO-13" }`: the next free slice ID. |
+| `proman_set_slice_status` | `project`, `slice`, `status` | `id`, `status`, `file`. Rewrites `status:` in the slice file. |
+
+## Reviews
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `proman_list_reviews` | `project?`, `slice?`, `openOnly?` | Review rounds, newest first: slice, round, verdict, commit, date, `resolved`, open counts by severity, file. `openOnly` keeps rounds that still have an open must or should comment. |
+| `proman_set_review_comment` | `project`, `slice`, `round`, `index`, `resolved` | The updated round. Ticks (or unticks) the checkbox in the review file. Comment indexes come from `proman_get_slice`. |
+
+## Guidance
+
+| Tool | Parameters | Returns |
+|---|---|---|
+| `proman_next_step` | `project`, `limit?` (1–10, default 3) | Suggestions, most important first. Each has a `title`, a `reason`, the ready-to-use `prompt`, and the `slice` it is about, if any. It's the same list as the [Next step card](/guide/app/project-page). |
+
+## Common errors
+
+| Message | What to do |
+|---|---|
+| No project with id or prefix "X". | Check the prefix with `proman_list_projects`. |
+| No slice TODO-9 in TODO. Sync docs if you just created it. | Run `proman_sync_docs`, then try again. |
+| … has changed. Sync docs and try again. | The file changed since the last sync. Sync, then repeat the change. |
+| … no longer has id TODO-3. Sync docs first. | The file at that path now holds a different slice. Sync. |
+| Project is not linked to a local folder. | Link it first ([Connect your agent](/guide/connect-mcp)). |
+| Prefix TODO is already used. | Choose another prefix. |
+| Folder is already linked to *Project* (PREFIX). | One folder belongs to one project. Use the project that owns it, or unlink it in that project's Settings first. |
+
+More fixes: [Troubleshooting & FAQ](/guide/troubleshooting). Every tool here has a matching screen in the app: see [Using ProMan without an agent](/guide/app/manual).

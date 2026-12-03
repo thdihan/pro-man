@@ -1,0 +1,40 @@
+export const metadata = { title: "proman-mcp" };
+
+# proman-mcp
+
+`proman-mcp` teaches your agent how to use ProMan. With it installed you never need to know a tool name: you say *"sync docs"* or *"move TODO-3 to in review"*, and the agent picks the right MCP tool, calls it, and reports back in a short checklist.
+
+The other two skills use it too: `project-mentor` follows its procedures whenever ProMan is connected.
+
+<Figure caption="You prompt the agent; the skill tells it which ProMan tool to call; the app shows the result.">
+  <ArchitectureDiagram />
+</Figure>
+
+## What you can ask
+
+| You say | The agent calls |
+|---|---|
+| `/proman-mcp check initial setup for TODO` | The [connect handshake](/guide/connect-mcp): health check, find the project, link this folder, write `.proman.json`, verify. |
+| `sync docs` | `proman_sync_docs`, then reports docs, features, slices, reviews and any warnings. |
+| `create a project called Recipe Box with prefix RB` | `proman_create_project` |
+| `move TODO to planning` | `proman_set_project_status`. It asks before archiving or skipping stages. |
+| `what's ongoing?` | `proman_list_projects` |
+| `show TODO-3` | `proman_get_slice`: the slice, its feature doc, sibling slices and reviews. |
+| `move TODO-3 to in review` | `proman_set_slice_status`, which rewrites the slice file and the board together. |
+| `add a slice to task-lists: delete with undo` | `proman_next_slice_id`, writes the slice file, then syncs. |
+| `what should I work on next in TODO?` | `proman_next_step`: the same suggestions as the app's Next step card. |
+| `which reviews are still open?` | `proman_list_reviews` with `openOnly`. |
+| `I fixed the comment about the empty list` | Finds it, then `proman_set_review_comment`. |
+| `what's due this week?` | `proman_list_slices` with a due-date filter. |
+
+## How it behaves
+
+- **Checks first.** The first call in a session is `proman_health`. If ProMan isn't reachable, it says so and stops instead of guessing.
+- **Your repo is the source of truth.** Docs are written as files in `project-docs/`; ProMan only reads them on sync.
+- **No silent fixes.** If `.proman.json` and the app disagree about which project this is, it shows both and asks.
+- **Asks before big moves**: archiving, unlinking, or jumping a project more than one status ahead.
+- **Reports errors as they are.** ProMan's error messages say what to do next (*"Sync docs if you just created it"*), and the agent follows them.
+
+## Reference
+
+The skill's `references/docs-convention.md` is the exact file format for every kind of doc ProMan reads: feature docs, slice files and review files. The [Board & slices](/guide/app/board) and [Reviews](/guide/app/reviews) pages explain the same formats with examples.

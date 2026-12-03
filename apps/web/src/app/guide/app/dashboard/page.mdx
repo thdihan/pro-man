@@ -1,0 +1,47 @@
+export const metadata = { title: "Dashboard & widgets" };
+
+# Dashboard & widgets
+
+The dashboard is the first page you see: all your projects at a glance, built from widgets you can show, hide, reorder and resize.
+
+<Screenshot name="dashboard" alt="Dashboard with overview totals, slices in progress, upcoming deadlines, next steps, reviews, recently updated projects and projects by status." />
+
+## The widgets
+
+| Widget | Shows |
+|---|---|
+| **Overview** | Total projects, ongoing (Planning, Ready, In development, In review), done (Done and Maintenance), and ideas. Each number opens the filtered project list. |
+| **Slices in progress** | Slices that are in progress, in review or have changes requested, across all projects, most recently changed first. |
+| **Upcoming deadlines** | The nearest due dates of projects, features and slices that aren't finished. |
+| **Next steps** | For each active project, the prompt to give your agent next, with a copy button. |
+| **Reviews** | The latest review of each slice; ones with open comments first. |
+| **Recently updated** | Projects with the latest activity. |
+| **Projects by status** | How your projects are spread across the lifecycle. |
+| **PR reviews** | Placeholder for GitHub pull requests, coming in a later version. |
+
+Click any row to jump to the project, slice or review.
+
+## Customize
+
+<Steps>
+  <Step title="Open Customize">
+  Click **Customize** at the top right of the dashboard.
+  </Step>
+  <Step title="Arrange the widgets">
+
+  - **S / M / L / Full** sets a widget's width. On a wide screen S is a quarter of the row, M a third, L two thirds.
+  - The arrows move a widget up or down the order.
+  - **×** hides it. Hidden widgets are listed below, ready to add back.
+  - **Reset** returns to the default layout.
+
+  </Step>
+  <Step title="Save">
+  The layout is stored in ProMan's database and used every time you open the dashboard.
+  </Step>
+</Steps>
+
+<Screenshot name="dashboard-customize" alt="Customize panel listing widgets with size buttons, move arrows and hide buttons, and hidden widgets that can be added back." />
+
+<Callout type="tip" title="New widgets after an update">
+If you've saved your own layout, widgets added in a newer ProMan version start out hidden. Open **Customize** to add them.
+</Callout>

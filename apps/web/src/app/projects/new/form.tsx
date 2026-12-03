@@ -42,7 +42,7 @@ export function NewProjectForm() {
           className={`${inputClass} max-w-40 font-mono uppercase`}
         />
         <p id="prefix-hint" className="text-[12px] text-ink-subtle">
-          Feature IDs use it: <span className="font-mono text-ink-muted">{shownPrefix || "TODO"}-1</span>. 2–8 letters or digits, starting with a letter.
+          Slice IDs use it: <span className="font-mono text-ink-muted">{shownPrefix || "TODO"}-1</span>. 2–8 letters or digits, starting with a letter.
         </p>
       </div>
       <div className="space-y-1.5">

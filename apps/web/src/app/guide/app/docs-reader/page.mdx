@@ -1,0 +1,30 @@
+export const metadata = { title: "Docs reader" };
+
+# Docs reader
+
+The **Docs** tab shows every synced file from the project's `project-docs/` folder, rendered and easy to browse.
+
+<Screenshot name="project-docs" alt="Docs tab with a list of docs grouped by folder on the left and a rendered feature doc on the right." />
+
+## Finding a doc
+
+The list on the left groups files by folder, with top-level files first. `README.md` opens by default. Each doc's address includes its path, so you can bookmark or share a link to it.
+
+## What's rendered
+
+- Headings, lists, tables, task lists (`- [ ]`) and other GitHub-flavored Markdown.
+- Code blocks with syntax highlighting.
+- Relative links to other docs (`[Tech stack](architecture/stack.md)`) open that doc in the reader; links to websites open in a new tab.
+- The front-matter block at the top of a file is hidden; its values show up elsewhere (on cards, the Features tab, deadlines).
+
+## Editing
+
+Press **Edit** above a doc to change it in the app, or **New doc** to create a file anywhere inside `project-docs/`. Saving writes the file in your repo, then syncs. Slice pages have an **Edit file** button too.
+
+<Screenshot name="doc-edit" alt="Doc editor showing a feature doc's Markdown with Save and Cancel buttons." />
+
+If the file changed on disk since the last sync, ProMan refuses to save over it and keeps your text: sync and edit again, or press **Overwrite the file**.
+
+You can still edit the files in your own editor, or ask your agent; press **Sync docs** afterwards. ProMan never stores a doc that isn't in your repo.
+
+If a doc you expect isn't there, check that it ends in `.md`, isn't inside a folder starting with a dot, and that you've synced since adding it.

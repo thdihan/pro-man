@@ -10,12 +10,27 @@ export function CopyPre(props: ComponentProps<"pre">) {
 
   const copy = async () => {
     const text = ref.current?.innerText.replace(/\n$/, "") ?? "";
+    let ok = false;
     try {
       await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      // Clipboard API blocked: select the block and try the legacy command (⌘C still works).
+      if (ref.current) {
+        const range = document.createRange();
+        range.selectNodeContents(ref.current);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+        try {
+          ok = document.execCommand("copy");
+        } catch {
+          ok = false;
+        }
+      }
+    }
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
-    } catch {
-      /* clipboard blocked: leave the text selectable */
     }
   };
 

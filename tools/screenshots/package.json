@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "shots": "tsx src/run.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "@proman/core": "workspace:*",

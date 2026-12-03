@@ -1,0 +1,68 @@
+export const metadata = { title: "learning-mentor" };
+
+# learning-mentor
+
+`learning-mentor` is a senior engineer acting as your mentor. Use it when you're stuck or when a slice needs something you haven't learned yet. It teaches through practice: you write the code, it explains, gives examples from a *different* problem, and reviews your attempts. It never hands you the solution to your slice.
+
+It works on its own. If you mention a slice ID and the repo has `project-docs/`, it reads that slice (and, with ProMan connected, its latest review comments) so its help is aimed at what you're building.
+
+## Three ways to use it
+
+### When you're stuck
+
+```text
+/learning-mentor I'm stuck on TODO-3: dragging works but the order resets after reload
+```
+
+It first asks for what it needs: the exact error, what you expected, the smallest piece of code involved. Then it climbs a **hint ladder**, one rung at a time, waiting for your next attempt between rungs:
+
+1. **Nudge**: a question that points at the right place.
+2. **Pointed hint**: the exact line or construct, and the concept behind it.
+3. **Unrelated example**: 5–10 working lines of the same pattern in a different domain.
+4. **Skeleton**: the structure with `// TODO:` comments for you to fill in.
+
+If the same error survives two rungs, it teaches a debugging technique instead of guessing.
+
+### Before you start a slice
+
+```text
+/learning-mentor teach me what I need to know to build TODO-3, step by step
+```
+
+It lists the 2–5 concepts the slice relies on, asks which you already know, and teaches the rest one at a time.
+
+### To learn something new
+
+```text
+/learning-mentor explain how database migrations work
+```
+
+## The 4-step loop
+
+Every lesson follows the same loop:
+
+<Steps>
+  <Step title="Concept and plan">
+  What you're building, why the pattern works this way, and the 3–5 steps. Short.
+  </Step>
+  <Step title="Unrelated syntax example">
+  A tiny working example from a completely different domain, such as a `/books` route when your app is about tasks, so you learn the pattern without being handed your answer.
+  </Step>
+  <Step title="Guided skeleton">
+  Just the structure, with `// TODO:` comments saying what belongs on each line. You fill it in.
+  </Step>
+  <Step title="Review and critique">
+  It reads your attempt. If something's wrong it points to the line and explains why, without rewriting it. If it works, it flags edge cases you missed and suggests the next small step.
+  </Step>
+</Steps>
+
+## Rules it follows
+
+- It never edits your source files and never writes the finished solution, unless you type `OVERRIDE: GENERATE FULL CODE`.
+- Tasks are broken into steps of 10–15 lines.
+- It explains what problem a library or pattern solves before using it.
+- It doesn't change slice status; that's [project-mentor](/guide/skills/project-mentor)'s job.
+
+## Back to the slice
+
+When the concept clicks and you've written a working example yourself, it hands you back with the prompt to continue, for example `/project-mentor start TODO-3`.

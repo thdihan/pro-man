@@ -1,0 +1,52 @@
+export const metadata = { title: "Features, slices & reviews" };
+
+# Features, slices & reviews
+
+ProMan tracks work at three levels. Each is a Markdown file in your repo's `project-docs/` folder.
+
+| | What it is | File | Has an ID? | Has a status? |
+|---|---|---|---|---|
+| **Feature** | A capability users care about: *what* and *why*. | `features/<slug>.md` | No; its file name (`task-lists`) | No; worked out from its slices |
+| **Slice** | One unit of work toward a feature: small enough to build, commit and review in one sitting. A card on the board. | `slices/<ID>-<slug>.md` | Yes: `TODO-3` | Yes |
+| **Review** | One round of code review of one slice. | `reviews/<ID>-review-<n>.md` | Slice + round | A verdict |
+
+```text
+Feature: Task lists (features/task-lists.md)
+├── TODO-2  Create and rename lists     done
+│   └── review 1: changes requested → review 2: approved
+├── TODO-3  Drag to reorder lists       in progress
+└── TODO-4  Delete a list with undo     to do
+```
+
+## Features
+
+A feature doc describes the capability: user stories, rules, edge cases, what's out of scope. It can have a `priority` and a `due` date, but no ID or status. Progress lives on its slices, so you never have two places to update.
+
+A feature's **state** is derived:
+
+| State | When |
+|---|---|
+| Not planned | No slices yet. |
+| Planned | Has slices; none started. |
+| In progress | At least one slice has started. |
+| Done | Every slice is done (dropped slices don't count). |
+
+## Slices
+
+A slice is **vertical**: it cuts through every layer it needs (database, API, UI, test) and leaves the app working. "Create a list" is a slice; "all the database tables" is not. Each slice has:
+
+- a **goal**: what the user can do when it's done,
+- **instructions**: the steps, in order,
+- **acceptance criteria**: 3–5 checkboxes a reviewer can verify; ProMan shows the ticked count on the card,
+- a **status**, which is its column on the board,
+- the **feature** it belongs to.
+
+`project-mentor` writes slices for you when you ask it to make a project ready for development. See [Board & slices](/guide/app/board) for the file format.
+
+## Reviews
+
+When you commit a slice, `project-mentor` reviews it and writes a review file: a verdict, a short summary, and comments tagged `must`, `should` or `nit`. Fixing comments and asking again produces round 2, 3, and so on. A review is **resolved** when no `must` or `should` comment is open. See [Reviews](/guide/app/reviews).
+
+<Figure caption="How the three fit into the day-to-day loop.">
+  <SliceWorkflowDiagram />
+</Figure>

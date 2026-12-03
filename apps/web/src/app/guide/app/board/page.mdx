@@ -1,0 +1,130 @@
+export const metadata = { title: "Board & slices" };
+
+# Board & slices
+
+The board is where a project gets built. Each card is a **slice**: one small, reviewable unit of work with instructions and acceptance criteria. Columns are slice statuses. Moving a card changes the status in the slice's own file, so your repo, your agent and the app always agree.
+
+<Screenshot name="board" alt="Project board with columns Backlog, To do, In progress, In review, Changes requested and Done, each holding slice cards." caption="The Todo App board: eight slices across five features." />
+
+## Where slices come from
+
+Slices are Markdown files in `project-docs/slices/`, one per slice. Usually `project-mentor` writes them when you ask it to make a project ready for development, together with a development plan (`planning/development-plan.md`) that lists them in build order. You can also press **New slice** at the top of the board, which reserves the next ID and writes the file for you (see [Using ProMan without an agent](/guide/app/manual#features-and-slices)), or write and edit the files by hand, then press **Sync docs**.
+
+```text
+project-docs/
+├── features/
+│   └── task-lists.md              ← what and why
+├── planning/
+│   └── development-plan.md        ← slices in build order
+└── slices/
+    ├── TODO-2-create-and-rename-lists.md
+    └── TODO-3-drag-to-reorder-lists.md   ← one card on the board
+```
+
+### The slice file
+
+```markdown
+---
+id: TODO-3                # required: prefix + number, unique in the project
+title: Drag to reorder lists
+feature: task-lists       # the slug of a doc in features/
+status: in_progress
+priority: high            # low | medium | high | urgent (default medium)
+order: 3                  # optional: position within a column
+due: 2026-12-06           # optional
+---
+
+# Drag to reorder lists
+
+## Goal
+Users can drag lists into a new order that persists.
+
+## Instructions
+1. Add a position column to lists
+2. Save the new order in one request
+
+## Acceptance criteria
+- [x] Lists can be dragged to a new position
+- [ ] Order persists after reload
+```
+
+ProMan counts the checkboxes under **Acceptance criteria** and shows the progress on the card (here *1/2*). Tick a box in the file, sync, and the card updates.
+
+<Callout type="tip" title="Getting the next ID">
+Let ProMan pick the ID: **New slice** in the app, or ask your agent (it calls `proman_next_slice_id`), rather than guessing. ProMan remembers the highest number it has seen, so IDs are never reused even after a slice is deleted.
+</Callout>
+
+## Slice statuses
+
+| Status | Column | Meaning |
+|---|---|---|
+| `backlog` | Backlog | Planned, not scheduled yet. |
+| `todo` | To do | Next up. |
+| `in_progress` | In progress | Being built. |
+| `in_review` | In review | Committed; `project-mentor` is reviewing it. |
+| `changes_requested` | Changes requested | The review found something to fix. |
+| `done` | Done | Reviewed and accepted. |
+| `dropped` | (hidden) | Won't be done. Kept in the repo for history but not shown on the board. |
+
+## Moving cards
+
+<Steps>
+  <Step title="Drag a card to another column">
+
+  Or point at the card and use the small menu that appears in its top-right corner. From the keyboard, tab to the card's menu (it shows when focused) and pick a status with the arrow keys.
+
+  <Result>The card moves at once. ProMan rewrites the `status:` line in the slice file and saves it. If the file can't be written (moved, renamed, or its `id` changed), the card jumps back and an error explains why.</Result>
+
+  </Step>
+  <Step title="Or ask your agent">
+
+  ```text
+  move TODO-3 to in review
+  ```
+
+  The agent calls `proman_set_slice_status`, which does exactly the same thing.
+
+  </Step>
+</Steps>
+
+Use the feature filter above the board to show only one feature's slices.
+
+## The slice page
+
+Click a card's title to open the slice. You see its goal, instructions and acceptance criteria, and on the right:
+
+- **Details**: status (changeable here too), priority, due date, acceptance progress and the file it lives in.
+- **Feature**: the feature the slice belongs to, a link to its doc, and the other slices of that feature with their status.
+
+<Screenshot name="slice" alt="Slice page showing the slice's goal, instructions and acceptance criteria, with Details and Feature cards on the right." />
+
+## Features tab
+
+Features have no status of their own; their state is worked out from their slices:
+
+| State | When |
+|---|---|
+| Not planned | The feature has no slices yet. |
+| Planned | It has slices, none started. |
+| In progress | At least one slice has started. |
+| Done | Every slice is done (dropped slices don't count). |
+
+<Screenshot name="project-features" alt="Features tab listing features with their state, slice progress and the slices under each." />
+
+## All projects at once
+
+**Board** in the sidebar shows every project's slices on one board. Use the project chips at the top to narrow it down.
+
+<Screenshot name="board-global" alt="Global board with project filter chips above the columns and cards from several projects." />
+
+## When something is off
+
+After a sync, ProMan lists problems next to the **Sync docs** button. The common ones:
+
+| Message | Fix |
+|---|---|
+| *slice needs an "id"* | Add `id: TODO-n` to the front-matter. |
+| *duplicate slice id* | Two files use the same `id`; renumber one. The second file is skipped. |
+| *feature "x" has no features/x.md* | Create the feature doc or fix the slice's `feature:` value. |
+| *unknown status* | Use one of the statuses in the table above. The slice is shown in Backlog until fixed. |
+| *feature docs no longer use "id"/"status"* | The project uses the older format, where features carried IDs. Move that work into slice files. |

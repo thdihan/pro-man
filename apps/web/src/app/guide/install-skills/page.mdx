@@ -8,15 +8,13 @@ A skill is a set of instructions your agent loads when a request matches it. Wit
 
 | Skill | What it does | Needs ProMan? |
 |---|---|---|
-| `proman-mcp` | Uses ProMan for you: connecting a repo, syncing docs, changing status, reserving feature IDs, listing deadlines. | Yes |
-| `project-mentor` | Acts as a senior engineer, architect and product manager. Turns anything from a one-line idea to a stack of notes into organized, development-ready docs in `project-docs/`. | No. It syncs to ProMan only if connected. |
-| `learning-mentor` | Guides you while you learn a new technology alongside a project. | No |
+| `proman-mcp` | Uses ProMan for you: connecting a repo, syncing docs, moving projects and slices, reviews, next steps, deadlines. | Yes |
+| `project-mentor` | Acts as a senior engineer, architect and product manager. Turns an idea into development-ready docs, plans slices, gates each slice with a design plan, reviews your commits and helps you push. | No. It syncs to ProMan only if connected. |
+| `learning-mentor` | A mentor for when you're stuck or learning: hints and examples, never the finished solution. | No |
 
 All three live in the `skills/` folder of your ProMan install.
 
-<Callout type="note" title="Work in progress">
-`proman-mcp` is ready to use. `project-mentor` and `learning-mentor` are being revised alongside ProMan; their pages in this guide will be filled in as they land.
-</Callout>
+Each skill has its own page: [proman-mcp](/guide/skills/proman-mcp), [project-mentor](/guide/skills/project-mentor) and [learning-mentor](/guide/skills/learning-mentor).
 
 ## Why install with links
 
@@ -87,9 +85,11 @@ Some things to try once a project is connected:
 
 | You say | The agent |
 |---|---|
-| `sync docs` | Re-reads `project-docs/` into ProMan and reports how many docs and features changed. |
+| `sync docs` | Re-reads `project-docs/` into ProMan and reports how many docs, features, slices and reviews it found. |
 | `move this project to planning` | Changes the status and confirms. It asks first before archiving or skipping stages. |
-| `add a feature: streak counter` | Reserves the next ID (e.g. `HAB-4`), writes the feature doc with front-matter, then syncs. |
-| `what's due this week?` | Lists features with a due date in the next seven days. |
+| `add a slice to task-lists: delete with undo` | Reserves the next ID (e.g. `TODO-9`), writes the slice file with front-matter, then syncs. |
+| `move TODO-3 to in review` | Rewrites the slice's status in its file and updates the board. |
+| `which reviews are still open?` | Lists review rounds with open `must`/`should` comments. |
+| `what's due this week?` | Lists slices with a due date in the next seven days. |
 
 Next, put it all together in [your first project](/guide/first-project).
