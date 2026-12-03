@@ -1,0 +1,45 @@
+import type { FeatureStatus, Priority, ProjectStatus } from "@proman/core";
+
+export const PROJECT_STATUS_META: Record<ProjectStatus, { label: string; color: string }> = {
+  idea: { label: "Idea", color: "var(--color-st-idea)" },
+  planning: { label: "Planning", color: "var(--color-st-planning)" },
+  ready: { label: "Ready for dev", color: "var(--color-st-ready)" },
+  in_development: { label: "In development", color: "var(--color-st-in-development)" },
+  in_review: { label: "In review", color: "var(--color-st-in-review)" },
+  done: { label: "Done", color: "var(--color-st-done)" },
+  maintenance: { label: "Maintenance", color: "var(--color-st-maintenance)" },
+  on_hold: { label: "On hold", color: "var(--color-st-on-hold)" },
+  archived: { label: "Archived", color: "var(--color-st-archived)" },
+};
+
+export const FEATURE_STATUS_META: Record<FeatureStatus, { label: string; color: string }> = {
+  backlog: { label: "Backlog", color: "var(--color-st-idea)" },
+  planned: { label: "Planned", color: "var(--color-st-planning)" },
+  in_progress: { label: "In progress", color: "var(--color-st-in-development)" },
+  in_review: { label: "In review", color: "var(--color-st-in-review)" },
+  done: { label: "Done", color: "var(--color-st-done)" },
+  dropped: { label: "Dropped", color: "var(--color-st-archived)" },
+};
+
+export const PRIORITY_LABEL: Record<Priority, string> = { low: "Low", medium: "Medium", high: "High", urgent: "Urgent" };
+
+/** "in 3d", "today", "2d overdue" + tone for deadline display. */
+export function relativeDue(due: string, today = new Date()): { text: string; tone: "danger" | "warning" | "normal" } {
+  const d = new Date(`${due}T00:00:00`);
+  const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const days = Math.round((d.getTime() - t.getTime()) / 86_400_000);
+  if (days < 0) return { text: `${-days}d overdue`, tone: "danger" };
+  if (days === 0) return { text: "today", tone: "warning" };
+  if (days <= 3) return { text: `in ${days}d`, tone: "warning" };
+  if (days < 60) return { text: `in ${days}d`, tone: "normal" };
+  return { text: d.toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric" }), tone: "normal" };
+}
+
+export function timeAgo(iso: string | null | undefined): string {
+  if (!iso) return "never";
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}

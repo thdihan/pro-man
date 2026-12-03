@@ -1,0 +1,95 @@
+export const metadata = { title: "Install the skills" };
+
+# Install the skills
+
+A skill is a set of instructions your agent loads when a request matches it. With ProMan's skills installed, you say *"check initial setup"* or *"sync the docs"*, and the agent already knows which tools to call, in what order, and how to report back.
+
+## The three skills
+
+| Skill | What it does | Needs ProMan? |
+|---|---|---|
+| `proman-mcp` | Uses ProMan for you: connecting a repo, syncing docs, changing status, reserving feature IDs, listing deadlines. | Yes |
+| `project-mentor` | Acts as a senior engineer, architect and product manager. Turns anything from a one-line idea to a stack of notes into organized, development-ready docs in `project-docs/`. | No. It syncs to ProMan only if connected. |
+| `learning-mentor` | Guides you while you learn a new technology alongside a project. | No |
+
+All three live in the `skills/` folder of your ProMan install.
+
+<Callout type="note" title="Work in progress">
+`proman-mcp` is ready to use. `project-mentor` and `learning-mentor` are being revised alongside ProMan; their pages in this guide will be filled in as they land.
+</Callout>
+
+## Why install with links
+
+Install the skills as **symbolic links** to the ProMan folder rather than copies. When you update ProMan (`git pull`), your agent picks up the new skill versions straight away.
+
+## Claude Code
+
+Claude Code loads personal skills from `~/.claude/skills/`. Link all three at once:
+
+<Steps>
+  <Step title="Go to your ProMan folder">
+
+  ```bash
+  cd ~/Developer/proman-mcp
+  ```
+
+  </Step>
+  <Step title="Create the links">
+
+  ```bash
+  mkdir -p ~/.claude/skills && for s in proman-mcp project-mentor learning-mentor; do ln -sfn "$PWD/skills/$s" ~/.claude/skills/$s; done
+  ```
+
+  </Step>
+  <Step title="Check they're there">
+
+  ```bash
+  ls -l ~/.claude/skills
+  ```
+
+  <Result>Three entries point into your ProMan folder, e.g. `proman-mcp -> /Users/you/Developer/proman-mcp/skills/proman-mcp`.</Result>
+
+  </Step>
+  <Step title="Start a new Claude Code session">
+
+  Skills are loaded when a session starts. In the new session, type `/proman-mcp`.
+
+  <Result>`/proman-mcp` appears in the command suggestions.</Result>
+
+  </Step>
+</Steps>
+
+## Antigravity
+
+Antigravity loads skills from the `.agent/skills/` folder of the workspace you have open. Link them into each project you want to manage with ProMan. From the root of that project:
+
+```bash
+mkdir -p .agent/skills && for s in proman-mcp project-mentor learning-mentor; do ln -sfn ~/Developer/proman-mcp/skills/$s .agent/skills/$s; done
+```
+
+<Callout type="tip">
+Add `.agent/skills/` to the project's `.gitignore` if you don't want these links committed; they point at a path that only exists on your machine.
+</Callout>
+
+## Using a skill
+
+You can call a skill by name or just describe what you want. These are equivalent:
+
+```text
+/proman-mcp check initial setup
+```
+
+```text
+Check that this repo is connected to ProMan.
+```
+
+Some things to try once a project is connected:
+
+| You say | The agent |
+|---|---|
+| `sync docs` | Re-reads `project-docs/` into ProMan and reports how many docs and features changed. |
+| `move this project to planning` | Changes the status and confirms. It asks first before archiving or skipping stages. |
+| `add a feature: streak counter` | Reserves the next ID (e.g. `HAB-4`), writes the feature doc with front-matter, then syncs. |
+| `what's due this week?` | Lists features with a due date in the next seven days. |
+
+Next, put it all together in [your first project](/guide/first-project).

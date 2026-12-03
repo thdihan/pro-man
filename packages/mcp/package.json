@@ -1,0 +1,17 @@
+{
+  "name": "@proman/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": { "proman-mcp": "./bin/proman-mcp.js" },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@proman/core": "workspace:*",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  }
+}

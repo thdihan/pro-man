@@ -1,0 +1,166 @@
+export const metadata = { title: "Connect your agent" };
+
+# Connect your agent
+
+ProMan's MCP server lets your AI agent work with your projects: create them, link them to a folder, sync their docs and update their status. This page connects it to Claude Code, Antigravity, or any other client that supports MCP (Model Context Protocol).
+
+## Find the server path
+
+Your agent starts the server with Node.js. It needs the **absolute path** to the launcher inside your ProMan folder:
+
+```bash
+cd ~/Developer/proman-mcp
+echo "$PWD/packages/mcp/bin/proman-mcp.js"
+```
+
+Copy the printed path. The examples below use `/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js`; replace it with yours.
+
+## Claude Code
+
+<Steps>
+  <Step title="Add the server for all your projects">
+
+  ```bash
+  claude mcp add proman --scope user -- node /Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js
+  ```
+
+  `--scope user` makes ProMan available in every folder you open with Claude Code, which is what you want: each of your projects connects to the same ProMan.
+
+  </Step>
+  <Step title="Check it's connected">
+
+  ```bash
+  claude mcp list
+  ```
+
+  <Result>The list includes `proman` with a connected status. Inside a Claude Code session, `/mcp` also shows it.</Result>
+
+  </Step>
+</Steps>
+
+## Antigravity
+
+<Steps>
+  <Step title="Open the raw MCP config">
+
+  In the agent panel, open the **…** menu → **MCP Servers** → **Manage MCP Servers** → **View raw config**.
+
+  </Step>
+  <Step title="Add ProMan">
+
+  Add a `proman` entry inside `mcpServers` (keep any servers you already have):
+
+  ```json
+  {
+    "mcpServers": {
+      "proman": {
+        "command": "node",
+        "args": ["/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js"]
+      }
+    }
+  }
+  ```
+
+  </Step>
+  <Step title="Save and refresh">
+
+  Save the file and refresh the server list.
+
+  <Result>`proman` appears with its tools listed (`proman_health`, `proman_list_projects`, and so on).</Result>
+
+  </Step>
+</Steps>
+
+## Other MCP clients
+
+Any client that can launch a stdio server works. Use the same `command` and `args` as above. To point a client at a different database, add an `env` block:
+
+```json
+{
+  "command": "node",
+  "args": ["/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js"],
+  "env": { "PROMAN_DB": "/Users/you/proman-test.db" }
+}
+```
+
+## Test the connection
+
+Ask your agent, in plain words:
+
+```text
+Call proman_health and show me the result.
+```
+
+<Result>
+
+The agent replies with something like:
+
+```json
+{
+  "ok": true,
+  "version": "0.1.0",
+  "database": "/Users/you/.proman/proman.db",
+  "tools": ["proman_health", "proman_list_projects", "…"]
+}
+```
+
+</Result>
+
+You won't need to name tools again. Once the [skills are installed](/guide/install-skills), you just say what you want.
+
+## What happens when you connect a project
+
+Connecting is how a ProMan project learns which folder on your computer it belongs to. Open your project's folder in the agent and ask:
+
+```text
+/proman-mcp check initial setup
+```
+
+The agent then runs a short, fixed sequence. Running it again is always safe: it only re-checks.
+
+<Figure caption="The connect handshake. Both sides end up agreeing on the link: ProMan stores the folder path, and your repo stores the project ID.">
+  <ConnectSequenceDiagram />
+</Figure>
+
+1. **Health check.** If ProMan can't be reached, the agent stops and tells you. It never guesses.
+2. **Find the project.** If the repo already has `project-docs/.proman.json`, the agent uses the project ID in it. Otherwise it lists your projects and matches by name or prefix, asking you if it isn't sure.
+3. **Link.** ProMan records the folder's absolute path.
+4. **Write the manifest.** The agent saves `project-docs/.proman.json` in your repo. Commit it, so the link survives a fresh clone:
+
+   ```json
+   {
+     "projectId": "prj_8f2kq0x1ab",
+     "prefix": "TODO",
+     "linkedAt": "2026-12-04T09:12:00.000Z",
+     "server": "proman"
+   }
+   ```
+
+5. **Verify.** ProMan checks the folder and reports a checklist, which the agent shows you:
+
+   ```text
+   ✅ MCP connected (ProMan v0.1.0)
+   ✅ Project: Todo App (TODO · prj_8f2kq0x1ab)
+   ✅ Linked: ~/Developer/todo-app
+   ✅ project-docs/README.md found
+   ⚠️ features/ is empty — ask project-mentor to write feature docs
+   → Ready.
+   ```
+
+The same checklist appears on the project's page in the web app:
+
+<Screenshot name="project-overview" alt="Project overview page with the rendered README on the left and a Connection card on the right showing green checks." caption="A connected project. The Connection card shows the same checks as the agent." />
+
+<Callout type="warning" title="Mismatches are never fixed automatically">
+If the manifest in your repo points at a different project than the one you asked for, the agent reports both and asks you what to do. This protects you from linking the wrong folder.
+</Callout>
+
+## Troubleshooting
+
+**`node: command not found` in the agent's logs.** The agent may not see your shell's `PATH`. Use the absolute path to Node instead of `node`; find it with `which node`.
+
+**ProMan's tools don't appear.** Restart the agent (or reload its window) after adding the server. Check that the path ends in `proman-mcp.js` and that the file exists.
+
+**"Folder not found" when linking.** The agent must pass the repo's absolute path. Ask it to run `pwd` and use that.
+
+Next, [install the skills](/guide/install-skills) so your agent knows how to use ProMan without being told.

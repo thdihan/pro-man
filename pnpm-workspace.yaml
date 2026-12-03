@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+minimumReleaseAgeExclude:
+  - lucide-react@1.87.0
+allowBuilds:
+  esbuild: true

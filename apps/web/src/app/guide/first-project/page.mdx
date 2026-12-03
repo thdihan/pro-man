@@ -1,0 +1,179 @@
+export const metadata = { title: "Your first project" };
+
+# Your first project
+
+This walkthrough takes one project from idea to a connected repo with tracked features, in about ten minutes. We'll build a **Todo App** with the prefix `TODO`. Use your own idea if you prefer.
+
+Before you start, make sure you have:
+
+- ProMan running at [localhost:4317](http://localhost:4317) ([Install & run](/guide/install))
+- Your agent connected ([Connect your agent](/guide/connect-mcp))
+- The skills installed ([Install the skills](/guide/install-skills))
+
+<Callout type="note" title="About the screenshots">
+The screenshots come from a demo workspace with a few extra projects, so your screen will have less in it.
+</Callout>
+
+## 1. Capture the idea
+
+<Steps>
+  <Step title="Create the project">
+
+  Click **New project** (top right of the dashboard or the Projects page).
+
+  - **Name**: what you call the project. You can change it later.
+  - **Prefix**: 2–8 letters or digits, starting with a letter. Every feature gets an ID made from it: `TODO-1`, `TODO-2`, … ProMan suggests one from the name; edit it if you like. Each project needs a different prefix.
+  - **Initial idea** (optional): anything from one line to a full brief, in Markdown.
+
+  <Screenshot name="new-project" alt="New project form with Name, Prefix and Initial idea fields filled in." />
+
+  Click **Create project**.
+
+  </Step>
+  <Step title="Look at the idea phase">
+
+  <Result>The project page opens with status **Idea**. Your idea note is editable in the **Idea** card, and the **Connection** card shows the project isn't linked to a folder yet.</Result>
+
+  <Screenshot name="project-idea" alt="Project page in the idea phase: an editable Idea card, a Connection card with a red cross for 'Not linked', and a Details card." caption="A project in the idea phase. The Connection card tells you the exact command to run next." />
+
+  Note the prefix and the project ID in the **Details** card. You'll see them again when you connect.
+
+  </Step>
+</Steps>
+
+## 2. Prepare the repo
+
+ProMan reads docs from a folder called `project-docs/` inside your project's repo. `project-docs/README.md` is the entry point: once synced, it becomes the project's main page in ProMan.
+
+<Steps>
+  <Step title="Create the folder and a README">
+
+  ```bash
+  mkdir -p ~/Developer/todo-app/project-docs/features
+  cd ~/Developer/todo-app
+  git init
+  ```
+
+  ```bash
+  printf '# Todo App\n\nA fast, keyboard-first todo app that works offline.\n' > project-docs/README.md
+  ```
+
+  <Callout type="tip">
+  Prefer to let your agent do this? Once `project-mentor` is installed, give it your idea and it writes the whole `project-docs/` folder (overview, architecture and one file per feature) for you.
+  </Callout>
+
+  </Step>
+</Steps>
+
+## 3. Connect
+
+<Steps>
+  <Step title="Open the repo in your agent and ask">
+
+  ```text
+  /proman-mcp check initial setup for TODO
+  ```
+
+  Including the prefix saves the agent from asking which project you mean.
+
+  </Step>
+  <Step title="Read the checklist">
+
+  <Result>
+
+  The agent links the folder, writes `project-docs/.proman.json`, and reports:
+
+  ```text
+  ✅ MCP connected (ProMan v0.1.0)
+  ✅ Project: Todo App (TODO · prj_…)
+  ✅ Linked: ~/Developer/todo-app
+  ✅ project-docs/README.md found
+  ⚠️ features/ is empty
+  → Ready.
+  ```
+
+  </Result>
+
+  Commit `project-docs/.proman.json` so the link survives a fresh clone. Want to know what happened behind the scenes? See [the connect handshake](/guide/connect-mcp#what-happens-when-you-connect-a-project).
+
+  </Step>
+</Steps>
+
+## 4. Add features
+
+A feature is one Markdown file in `project-docs/features/`, named `<ID>-<short-name>.md`, with front-matter at the top that ProMan reads:
+
+```markdown
+---
+id: TODO-2
+title: Task lists
+status: in_progress    # backlog | planned | in_progress | in_review | done | dropped
+priority: high         # low | medium | high | urgent
+due: 2026-12-06        # optional, shows up under Deadlines
+---
+
+# Task lists
+
+Create, rename, reorder and delete lists.
+```
+
+<Steps>
+  <Step title="Ask the agent to add one">
+
+  ```text
+  add a feature: task lists, high priority, due Friday
+  ```
+
+  The agent reserves the next free ID with `proman_next_feature_id`, writes the file and syncs. You can also write the file yourself; just keep the `id` unique.
+
+  </Step>
+  <Step title="Sync">
+
+  If you edited files yourself, press **Sync docs** at the top of the project page (or ask the agent to `sync docs`).
+
+  <Result>A short message next to the button reports what was read, such as *Synced 10 docs, 5 features*. Warnings, such as a feature file without an `id`, are shown there too.</Result>
+
+  <Screenshot name="project-synced" alt="Project docs page after pressing Sync docs, with a confirmation message next to the button." />
+
+  </Step>
+</Steps>
+
+<Figure caption="What a sync does. Your files stay the source of truth; ProMan only reads them.">
+  <SyncFlowDiagram />
+</Figure>
+
+## 5. Read the docs in ProMan
+
+Open the **Docs** tab. The file tree mirrors `project-docs/`; links between docs open inside ProMan, and long pages get an *On this page* outline on wide screens.
+
+<Screenshot name="project-docs" alt="Docs tab showing a file tree on the left and a rendered feature document with an acceptance-criteria checklist." />
+
+The **Features** tab lists every feature with its ID, priority, due date and status:
+
+<Screenshot name="project-features" alt="Features tab listing five features with IDs, priorities, due dates and status chips." />
+
+## 6. Move the project forward
+
+Use the status menu at the top right of the project page, or ask your agent (`move TODO to planning`). A typical path is **Idea → Planning → Ready for dev → In development → In review → Done**.
+
+<Figure>
+  <LifecycleDiagram />
+</Figure>
+
+## 7. Watch it on the dashboard
+
+Back on the dashboard, your project now shows up in the counts, under **Recently updated**, and, once a feature is in progress or has a due date, under **Features in progress** and **Upcoming deadlines**.
+
+<Screenshot name="dashboard" alt="Dashboard with overview counts, features in progress, upcoming deadlines, recently updated projects and a projects-by-status chart." />
+
+Click **Customize** to show, hide, reorder or resize widgets. The layout is saved for next time.
+
+<Screenshot name="dashboard-customize" alt="Customize dashboard panel listing widgets with size buttons and move up, move down and hide controls." caption="Customize lets you choose which widgets appear, their order and size." />
+
+Across all projects, **Features** and **Deadlines** in the sidebar collect everything in one list:
+
+<Screenshot name="deadlines" alt="Deadlines page listing feature and project due dates, with overdue and soon-due items highlighted." />
+
+## You're set up
+
+That's the whole loop: **idea → docs in your repo → connect → sync → track**. From here, keep writing docs in `project-docs/` and let the agent sync them as you go.

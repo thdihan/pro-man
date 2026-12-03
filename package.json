@@ -1,0 +1,18 @@
+{
+  "name": "proman",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev": "pnpm --filter @proman/web dev",
+    "build": "pnpm --filter @proman/web build",
+    "mcp": "pnpm --filter @proman/mcp start",
+    "typecheck": "pnpm -r typecheck",
+    "screenshots": "pnpm --filter @proman/screenshots shots"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "^26.6.11"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@proman/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./schema-public": "./src/constants.ts" },
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "drizzle-orm": "^0.45.4",
+    "gray-matter": "^4.0.3",
+    "nanoid": "^6.0.2"
+  }
+}

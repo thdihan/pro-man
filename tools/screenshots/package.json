@@ -1,0 +1,15 @@
+{
+  "name": "@proman/screenshots",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "shots": "tsx src/run.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@proman/core": "workspace:*",
+    "playwright-core": "^1.65.2",
+    "tsx": "^4.23.15"
+  }
+}

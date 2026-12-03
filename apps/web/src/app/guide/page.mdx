@@ -1,0 +1,40 @@
+export const metadata = { title: "What is ProMan?" };
+
+# What is ProMan?
+
+ProMan is a project manager for developers who build with AI coding agents. It runs on your own machine and keeps track of every project you're working on, from the first idea to the finished product.
+
+It has three parts that work together:
+
+- **The web app**: a dashboard where you see all your projects, their status, features in progress and upcoming deadlines, and read each project's docs.
+- **The MCP server**: lets your AI agent (Claude Code, Antigravity, or any MCP client) create projects, link them to a folder on your computer, sync docs and change status for you.
+- **The skills**: instructions that teach your agent how to work. `proman-mcp` explains how to use ProMan. `project-mentor` turns your ideas into development-ready docs.
+
+<Screenshot name="dashboard" alt="The ProMan dashboard showing project totals, features in progress, upcoming deadlines and recently updated projects." caption="The dashboard: every project at a glance." />
+
+## How the pieces fit together
+
+<Figure caption="You use the web app; your agent uses the MCP server. Both share the same local database and read docs straight from your repo.">
+  <ArchitectureDiagram />
+</Figure>
+
+A few things follow from this design:
+
+- **Your docs stay in your repo.** Project docs are plain Markdown files in a `project-docs/` folder inside each project. ProMan reads and displays them, but never owns them. Anyone can open them in an editor or on GitHub, with or without ProMan.
+- **Everything is local.** Data lives in one SQLite file, `~/.proman/proman.db`. Nothing is sent to a server.
+- **The agent does the busy work.** You ask in plain language ("check initial setup", "sync docs", "move this to planning"), and the `proman-mcp` skill picks the right tool. You never need to remember tool names.
+
+## A typical journey
+
+1. **Capture an idea.** Create a project in the web app with a name and a short prefix such as `TODO`. Write a line or a page about the idea, or leave it blank.
+2. **Connect your repo.** In your project folder, ask your agent `/proman-mcp check initial setup`. It links the folder to the ProMan project and confirms everything is ready.
+3. **Plan.** Ask `project-mentor` to turn your idea into proper docs: overview, architecture and one file per feature. It writes them to `project-docs/` and syncs them into ProMan.
+4. **Build.** As you work, feature statuses and due dates in the docs show up on the dashboard. Move the project through its lifecycle as it progresses.
+
+<Figure caption="The lifecycle a project moves through.">
+  <LifecycleDiagram />
+</Figure>
+
+## Where to go next
+
+Start with [Install & run](/guide/install), then [connect your agent](/guide/connect-mcp) and [install the skills](/guide/install-skills). [Your first project](/guide/first-project) walks through the whole flow end to end in about ten minutes.
