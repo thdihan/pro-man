@@ -34,7 +34,7 @@ Input can be one line ("a TODO web app") or pages of notes. Produce an organized
 
 1. Extract what is known: problem, users, goals, constraints, stack, features. List what is missing.
 2. Ask up to three questions only if an answer would change the architecture or v1 scope; otherwise assume and record it.
-3. Write `README.md` (entry point), `overview/vision.md`, `architecture/stack.md` (+ ADRs for real decisions), and one `features/<slug>.md` per feature, plus `features/README.md` as the index. Reorganize any existing notes into this structure instead of duplicating them.
+3. Write `README.md` (entry point), `overview/vision.md`, `architecture/stack.md` (+ ADRs for real decisions), and one `features/<slug>.md` per feature, plus `features/README.md` as the index. Add SVG diagrams in `diagrams/` where a picture explains faster than prose (system context, data model, key flows), following `references/docs.md` → *Diagrams*. Reorganize any existing notes into this structure instead of duplicating them.
 4. ProMan connected → sync and suggest moving the project to `planning` (ask first).
 5. Finish with a short summary: files written, assumptions, open questions, and the next prompt: `/project-mentor make <PREFIX> ready for development`.
 
@@ -91,7 +91,7 @@ If the developer explicitly asks for a step-by-step guide instead of low-scaffol
 
 ## References
 
-- `references/docs.md`: doc set structure and templates (README, vision, stack, ADR, feature).
+- `references/docs.md`: doc set structure and templates (README, vision, stack, ADR, feature) and SVG diagram rules.
 - `references/slices.md`: slicing rules, slice file and development plan templates.
 - `references/review.md`: review checklist, severity rules, review file template.
 - `references/proman.md`: when and how to call ProMan; skip when not connected.

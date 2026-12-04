@@ -4,7 +4,7 @@
  * the source of truth.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { eq } from "drizzle-orm";
 import { getDb } from "./db.ts";
@@ -37,6 +37,40 @@ function docFile(p: Project, path: string): { root: string; file: string; rel: s
   const file = resolve(root, rel);
   if (!file.startsWith(root + sep)) throw new ProManError("invalid", `The path must stay inside ${DOCS_DIR}/.`);
   return { root, file, rel };
+}
+
+const ASSET_TYPES: Record<string, string> = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+};
+const MAX_ASSET_BYTES = 5 * 1024 * 1024;
+
+/**
+ * Reads an image referenced by a doc (e.g. project-docs/diagrams/data-flow.svg) so the app can show it.
+ * Only image types, only inside project-docs/ (symlinks resolved), at most 5 MB.
+ */
+export async function readDocAsset(id: string, path: string): Promise<{ data: Buffer; type: string }> {
+  const p = await getProject(id);
+  const root = docsRoot(p);
+  const rel = path.trim().replace(/^\/+/, "").replace(/\\/g, "/");
+  const type = ASSET_TYPES[rel.split(".").pop()?.toLowerCase() ?? ""];
+  if (!rel || !type) throw new ProManError("invalid", "Only SVG, PNG, JPEG, GIF and WebP images can be shown.");
+  let file: string;
+  let realRoot: string;
+  try {
+    [file, realRoot] = await Promise.all([realpath(resolve(root, rel)), realpath(root)]);
+  } catch {
+    throw new ProManError("not_found", `${DOCS_DIR}/${rel} doesn't exist.`);
+  }
+  if (!file.startsWith(realRoot + sep)) throw new ProManError("invalid", `The path must stay inside ${DOCS_DIR}/.`);
+  const info = await stat(file);
+  if (!info.isFile()) throw new ProManError("not_found", `${DOCS_DIR}/${rel} isn't a file.`);
+  if (info.size > MAX_ASSET_BYTES) throw new ProManError("invalid", `${DOCS_DIR}/${rel} is larger than 5 MB.`);
+  return { data: await readFile(file), type };
 }
 
 async function writeNew(file: string, rel: string, content: string) {

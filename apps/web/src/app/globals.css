@@ -280,3 +280,4 @@ textarea {
 .palette[open] { animation: palette-in 160ms cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes palette-in { from { transform: translateY(-6px) scale(0.99); opacity: 0; } }
 .palette input:focus-visible { outline: none; }
+.doc img { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: 8px; border: 1px solid var(--hairline); background: #fff; }

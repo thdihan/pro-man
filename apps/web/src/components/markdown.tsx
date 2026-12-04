@@ -20,6 +20,15 @@ export function Markdown({ source, projectId, docPath }: { source: string; proje
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSlug, [rehypeHighlight, { detect: false, ignoreMissing: true }]]}
         components={{
+          img({ src, alt, ...rest }) {
+            let url = typeof src === "string" ? src : "";
+            if (projectId && url && !/^([a-z]+:|\/|#)/i.test(url)) {
+              const resolved = new URL(url, `http://x/${base}`).pathname.slice(1);
+              url = `/projects/${projectId}/asset?path=${encodeURIComponent(decodeURIComponent(resolved))}`;
+            }
+            // eslint-disable-next-line @next/next/no-img-element
+            return <img src={url} alt={alt ?? ""} loading="lazy" {...rest} />;
+          },
           a({ href = "", children, ...rest }) {
             if (projectId && /^(?![a-z]+:|#|\/).+\.md(#.*)?$/i.test(href)) {
               const [file, hash] = href.split("#");
