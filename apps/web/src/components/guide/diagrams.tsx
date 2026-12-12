@@ -99,16 +99,16 @@ export function ArchitectureDiagram() {
       w={830}
       h={420}
       title="ProMan architecture"
-      desc="You use the web app in a browser; your AI agent talks to the ProMan MCP server. Both go through ProMan core, which stores data in a local SQLite file and reads Markdown from your repo's project-docs folder. The agent writes those Markdown files."
+      desc="You use the web app in a browser; your AI agent talks to the ProMan MCP server over HTTP. Both go through the ProMan API, a Python FastAPI service that stores data in a local SQLite file and reads Markdown from your repo's project-docs folder. The agent writes those Markdown files. In Docker, the web app and the API run as two containers."
     >
       <Defs id={m} />
       <Legend x={650} y={8} />
 
       <Box x={20} y={40} w={170} h={64} title="You" sub="browser" mine />
       <Box x={20} y={250} w={170} h={64} title="AI agent" sub="Claude Code · Antigravity" mine />
-      <Box x={250} y={40} w={180} h={64} title="Web app" sub="localhost:4317" />
-      <Box x={250} y={250} w={180} h={64} title="MCP server" sub="stdio · proman_* tools" />
-      <Box x={490} y={150} w={150} h={64} title="ProMan core" sub="projects · link · sync" />
+      <Box x={250} y={40} w={180} h={64} title="Web app" sub="Next.js · :4317" />
+      <Box x={250} y={250} w={180} h={64} title="MCP server" sub=":4318/mcp · proman_*" />
+      <Box x={490} y={150} w={150} h={64} title="ProMan API" sub="FastAPI · sync" />
       <Box x={668} y={150} w={150} h={64} title="SQLite" sub="~/.proman/proman.db" mono />
       <Box x={668} y={300} w={150} h={64} title="Your repo" sub="project-docs/" mine mono />
 
@@ -367,7 +367,7 @@ export function SkillsDiagram() {
         <Box key={s.title} x={200} y={76 + i * 62} w={180} h={48} title={s.title} sub={s.sub} />
       ))}
 
-      <Box x={470} y={74} w={160} h={52} title="MCP server" sub="stdio · proman_*" mono />
+      <Box x={470} y={74} w={160} h={52} title="MCP server" sub="HTTP · proman_*" mono />
       <Arrow d="M380,100 H466" marker={m} />
       <Label x={423} y={92}>calls</Label>
 

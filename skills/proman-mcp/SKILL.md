@@ -7,14 +7,14 @@ description: Use ProMan (the local project manager) through its MCP server. Trig
 
 ProMan tracks the user's projects (lifecycle status, features, slices on a Kanban board, deadlines) and shows their Markdown docs. It runs locally. This skill tells you which MCP tool to call for each request and how to report the result.
 
-> Version **v1**, matching ProMan v0.4.0 (`packages/mcp`). `proman_health` returns the live tool list; trust it over this file if they differ.
+> Version **v1**, matching ProMan v0.5.0 (MCP over HTTP at `http://localhost:4318/mcp`, served by `backend/proman`). `proman_health` returns the live tool list; trust it over this file if they differ.
 >
 > Tools: `proman_health`, `proman_list_projects`, `proman_get_project`, `proman_create_project`, `proman_set_project_status`, `proman_link_project`, `proman_verify_link`, `proman_sync_docs`, `proman_list_features`, `proman_list_slices`, `proman_get_slice`, `proman_next_slice_id`, `proman_set_slice_status`, `proman_list_reviews`, `proman_set_review_comment`, `proman_next_step`. Every tool that takes `project` accepts the id (`prj_…`) or the prefix (`TODO`); slice keys (`TODO-3`) are case-insensitive.
 
 ## Ground rules
 
 1. **Docs live in the repo, not in ProMan.** Write/edit Markdown in `<repo>/project-docs/`; ProMan only reads it on sync. Never try to store doc content via the MCP.
-2. **Check before acting.** First call in a session: `proman_health`. If it fails, tell the user ProMan is not reachable (is the app running? is the MCP configured?) and stop — do not invent results.
+2. **Check before acting.** First call in a session: `proman_health`. If it fails, tell the user ProMan is not reachable (is it running? `docker compose up -d` in the ProMan folder starts it; is the MCP server configured at `http://localhost:4318/mcp`?) and stop — do not invent results. Linking needs the repo inside the folder ProMan's container can see (`PROMAN_PROJECTS_ROOT`, default `~/Developer`); on "Folder not found", say so.
 3. **Never auto-fix mismatches.** If `project-docs/.proman.json` and the app disagree about the project, report both and ask.
 4. **Confirm destructive or lifecycle-skipping changes** (archive, unlink, jumping more than one status forward).
 5. **Report tool errors as they are.** A failed call returns a plain message (e.g. "No slice TODO-9 in TODO. Sync docs if you just created it."); show it and follow its advice rather than retrying blindly.

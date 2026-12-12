@@ -8,16 +8,15 @@ ProMan's MCP server lets your AI agent work with your projects: create them, lin
 Connecting an agent is optional. Without one, you can link folders, create docs, features and slices, and do everything else from the app. See [Using ProMan without an agent](/guide/app/manual).
 </Callout>
 
-## Find the server path
+## The server address
 
-Your agent starts the server with Node.js. It needs the **absolute path** to the launcher inside your ProMan folder:
+ProMan's MCP server runs inside the `api` container (see [Install & run](/guide/install)) and speaks MCP over HTTP at:
 
-```bash
-cd ~/Developer/proman-mcp
-echo "$PWD/packages/mcp/bin/proman-mcp.js"
+```text
+http://localhost:4318/mcp
 ```
 
-Copy the printed path. The examples below use `/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js`; replace it with yours.
+There is nothing to install in your agent and no path to copy: you give it this URL. ProMan has to be running (`docker compose ps` shows the `api` container as healthy).
 
 ## Claude Code
 
@@ -25,7 +24,7 @@ Copy the printed path. The examples below use `/Users/you/Developer/proman-mcp/p
   <Step title="Add the server for all your projects">
 
   ```bash
-  claude mcp add proman --scope user -- node /Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js
+  claude mcp add --transport http proman --scope user http://localhost:4318/mcp
   ```
 
   `--scope user` makes ProMan available in every folder you open with Claude Code, which is what you want: each of your projects connects to the same ProMan.
@@ -58,8 +57,7 @@ Copy the printed path. The examples below use `/Users/you/Developer/proman-mcp/p
   {
     "mcpServers": {
       "proman": {
-        "command": "node",
-        "args": ["/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js"]
+        "serverUrl": "http://localhost:4318/mcp"
       }
     }
   }
@@ -77,13 +75,14 @@ Copy the printed path. The examples below use `/Users/you/Developer/proman-mcp/p
 
 ## Other MCP clients
 
-Any client that can launch a stdio server works. Use the same `command` and `args` as above. To point a client at a different database, add an `env` block:
+Any client that supports MCP's streamable HTTP transport works: point it at `http://localhost:4318/mcp`. The [README](https://github.com/thdihan/pro-man#connect-the-mcp-server-to-your-agent) has ready-made snippets for Codex, Gemini CLI, Cursor and VS Code.
+
+A client that can only launch a local process (stdio) can run the server inside the container instead:
 
 ```json
 {
-  "command": "node",
-  "args": ["/Users/you/Developer/proman-mcp/packages/mcp/bin/proman-mcp.js"],
-  "env": { "PROMAN_DB": "/Users/you/proman-test.db" }
+  "command": "docker",
+  "args": ["compose", "-f", "/Users/you/Developer/pro-man/docker-compose.yml", "exec", "-T", "api", "proman-mcp-stdio"]
 }
 ```
 
@@ -102,7 +101,7 @@ The agent replies with something like:
 ```json
 {
   "ok": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "database": "/Users/you/.proman/proman.db",
   "tools": ["proman_health", "proman_list_projects", "…"]
 }
@@ -143,7 +142,7 @@ The agent then runs a short, fixed sequence. Running it again is always safe: it
 5. **Verify.** ProMan checks the folder and reports a checklist, which the agent shows you:
 
    ```text
-   ✅ MCP connected (ProMan v0.4.0)
+   ✅ MCP connected (ProMan v0.5.0)
    ✅ Project: Todo App (TODO · prj_8f2kq0x1ab)
    ✅ Linked: ~/Developer/todo-app
    ✅ project-docs/README.md found
@@ -161,10 +160,10 @@ If the manifest in your repo points at a different project than the one you aske
 
 ## Troubleshooting
 
-**`node: command not found` in the agent's logs.** The agent may not see your shell's `PATH`. Use the absolute path to Node instead of `node`; find it with `which node`.
+**ProMan's tools don't appear.** Check that ProMan is running: `docker compose ps` shows `api` as healthy, and [http://localhost:4318/api/health](http://localhost:4318/api/health) answers. Then restart the agent (or reload its window) after adding the server.
 
-**ProMan's tools don't appear.** Restart the agent (or reload its window) after adding the server. Check that the path ends in `proman-mcp.js` and that the file exists.
+**The agent gets "Invalid Host header" or a 421 error.** Use `localhost` or `127.0.0.1` in the URL. The server refuses other host names so that web pages can't reach it through DNS tricks.
 
-**"Folder not found" when linking.** The agent must pass the repo's absolute path. Ask it to run `pwd` and use that.
+**"Folder not found" when linking.** The agent must pass the repo's absolute path; ask it to run `pwd` and use that. The repo must also be inside the folder the API container can see (`PROMAN_PROJECTS_ROOT`, by default `~/Developer`). See [Install & run](/guide/install).
 
 Next, [install the skills](/guide/install-skills) so your agent knows how to use ProMan without being told.

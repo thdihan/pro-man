@@ -9,3 +9,13 @@ dist/
 .claude/settings.local.json
 .next-*/
 tools/screenshots/.demo/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.egg-info/
+
+# Local Docker settings
+.env

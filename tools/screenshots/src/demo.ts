@@ -1,5 +1,6 @@
 /**
- * `pnpm demo`: adds demo projects to YOUR ProMan database (~/.proman/proman.db, or PROMAN_DB),
+ * `pnpm demo`: adds demo projects to YOUR ProMan database through the running API ($PROMAN_API_URL,
+ * default http://127.0.0.1:4318; start it with `docker compose up`),
  * so you can try every screen with realistic data.
  *
  * - "Demo: Todo App" (DEMO): a linked repo with docs, features, slices on every board column,
@@ -64,7 +65,7 @@ await core.createProject({
   idea: "A place to keep **family recipes** with photos.\n\n- Import from a photo of a handwritten card\n- Scale servings\n- Shopping list from a week of meals",
 });
 
-console.log(`Database: ${core.dbPath()}
+console.log(`Database: ${(await core.health()).database}
 Files:    ${root}
 
 ✓ Demo: Todo App (${DEMO}) linked to ${join(root, todo.dir)}

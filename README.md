@@ -6,12 +6,13 @@
 
 Plan in Markdown, track slices on a Kanban board, review code in rounds, and let your agent do the bookkeeping over MCP, or do all of it by hand in the app.
 
-[![Version](https://img.shields.io/badge/version-0.4.0-5e6ad2?style=flat-square)](#release)
+[![Version](https://img.shields.io/badge/version-0.5.0-5e6ad2?style=flat-square)](#release)
 [![Status](https://img.shields.io/badge/status-pre--release-c08532?style=flat-square)](#roadmap)
-[![Node](https://img.shields.io/badge/node-%E2%89%A522-3c873a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
-[![pnpm](https://img.shields.io/badge/pnpm-%E2%89%A510-f69220?style=flat-square&logo=pnpm&logoColor=white)](https://pnpm.io)
+[![Docker](https://img.shields.io/badge/Docker-compose-2496ed?style=flat-square&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Python](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![MCP](https://img.shields.io/badge/MCP-stdio%20server-8b5cf6?style=flat-square)](https://modelcontextprotocol.io)
+[![MCP](https://img.shields.io/badge/MCP-streamable%20HTTP-8b5cf6?style=flat-square)](https://modelcontextprotocol.io)
 
 [Features](#features) · [Install](#install) · [Connect an agent](#connect-the-mcp-server-to-your-agent) · [Skills](#install-the-skills) · [Usage](#usage) · [Development](#development)
 
@@ -71,23 +72,24 @@ AI agents write code fast, but the plan, the progress and the review history usu
 ## How it fits together
 
 ```text
- ┌──────────────┐   MCP (stdio)   ┌───────────────┐            ┌──────────────────────┐
- │  Your agent  │ ──────────────▶ │  ProMan MCP   │ ─┐         │  your-repo/          │
- │  + skills    │                 │  server       │  │  sync   │  └─ project-docs/    │
- └──────────────┘                 └───────────────┘  ├───────▶ │     ├─ README.md     │
-                                                     │         │     ├─ features/     │
- ┌──────────────┐    browser      ┌───────────────┐  │         │     ├─ slices/       │
- │     You      │ ──────────────▶ │  ProMan app   │ ─┘         │     └─ reviews/      │
- └──────────────┘                 │  :4317        │            └──────────────────────┘
-                                  └───────────────┘
-                          both share ~/.proman/proman.db
+                     docker compose
+ ┌──────────────┐  ┌────────────────────────────────────────────┐   ┌──────────────────────┐
+ │  Your agent  │──┼─▶ api  :4318  (Python · FastAPI)            │   │  your-repo/          │
+ │  + skills    │  │    ├─ /mcp   MCP server (streamable HTTP)  │   │  └─ project-docs/    │
+ └──────────────┘  │    ├─ /api   REST API ─────────────── sync ─┼──▶│     ├─ README.md     │
+                   │    └─ SQLite ~/.proman/proman.db (volume)  │   │     ├─ features/     │
+ ┌──────────────┐  │          ▲                                 │   │     ├─ slices/       │
+ │     You      │──┼─▶ web  :4317  (Next.js) ── HTTP ──┘        │   │     └─ reviews/      │
+ └──────────────┘  └────────────────────────────────────────────┘   └──────────────────────┘
 ```
 
-| Package | What it is |
+The API container mounts your repos folder **at the same absolute path** as on your machine, so paths you and your agent use work unchanged inside it.
+
+| Part | What it is |
 |---|---|
-| [`apps/web`](apps/web) | Next.js dashboard at <http://localhost:4317> |
-| [`packages/core`](packages/core) | Domain logic, SQLite schema (Drizzle + libSQL), docs sync |
-| [`packages/mcp`](packages/mcp) | MCP server (stdio) exposing ProMan tools to agents |
+| [`backend`](backend) | Python 3.12 + FastAPI: domain logic, SQLite, docs sync, REST API at `/api` and the MCP server at `/mcp` |
+| [`apps/web`](apps/web) | Next.js dashboard at <http://localhost:4317>, talks to the API over HTTP |
+| [`packages/core`](packages/core) | Shared TypeScript types, constants, prompts and the typed API client |
 | [`skills/`](skills) | Agent skills: `proman-mcp`, `project-mentor`, `learning-mentor` |
 | [`tools/screenshots`](tools/screenshots) | Demo data and guide screenshot generator |
 
@@ -97,13 +99,11 @@ AI agents write code fast, but the plan, the progress and the review history usu
 
 | Tool | Version | Check |
 |---|---|---|
-| [Node.js](https://nodejs.org) | 22 or newer | `node -v` |
-| [pnpm](https://pnpm.io) | 10 or newer | `pnpm -v` |
+| [Docker](https://docs.docker.com/get-docker/) with Compose | Docker Desktop, OrbStack, Colima or Docker Engine | `docker compose version` |
 | [Git](https://git-scm.com) | any recent | `git --version` |
+| [Node.js](https://nodejs.org) + [pnpm](https://pnpm.io) *(optional)* | 22+ / 10+ | for `pnpm start`, `pnpm demo` and development |
 
-No pnpm? Run `corepack enable` (ships with Node) or `npm install -g pnpm`.
-
-### 1. Clone and install
+### 1. Clone
 
 ```bash
 git clone https://github.com/thdihan/pro-man.git
@@ -113,72 +113,75 @@ git clone https://github.com/thdihan/pro-man.git
 cd pro-man
 ```
 
-```bash
-pnpm install
-```
+### 2. Point ProMan at your repos
 
-### 2. Start the app
+The API container sees one folder of repos, mounted at the same path as on your machine. The default is `~/Developer`. If your repos live elsewhere:
 
 ```bash
-pnpm dev
+cp .env.example .env
 ```
 
-Open **<http://localhost:4317>**. The database is created on first start at `~/.proman/proman.db`.
+and set `PROMAN_PROJECTS_ROOT` in `.env`. Only repos inside this folder can be linked.
 
-### 3. (Optional) Load demo data
+### 3. Start
 
 ```bash
-pnpm demo
+docker compose up -d --build
 ```
 
-Adds **Demo: Todo App** (`DEMO`, with docs, slices and reviews) and **Demo: Recipe Box** (`RECIPE`, an idea for trying the manual setup). `pnpm demo --reset` replaces them; `--dir <path>` puts the files elsewhere.
+Or `pnpm start`, which does the same and passes your timezone to the app. Open **<http://localhost:4317>**. The database is created on first start at `~/.proman/proman.db`. Both ports are bound to `127.0.0.1` only.
 
-### Production-style server
+| Command | |
+|---|---|
+| `pnpm start` / `docker compose up -d --build` | Start (and rebuild) |
+| `pnpm stop` / `docker compose down` | Stop; data is kept |
+| `pnpm logs` / `docker compose logs -f` | Follow logs |
+
+### 4. (Optional) Load demo data
 
 ```bash
-pnpm build
+pnpm install && pnpm demo
 ```
 
-```bash
-pnpm --filter @proman/web start
-```
+With ProMan running, this adds **Demo: Todo App** (`DEMO`, with docs, slices and reviews) and **Demo: Recipe Box** (`RECIPE`, an idea for trying the manual setup). `pnpm demo --reset` replaces them.
 
 ### Configuration
 
+Set these in `.env` (see [`.env.example`](.env.example)):
+
 | Variable | Default | Purpose |
 |---|---|---|
-| `PROMAN_DB` | `~/.proman/proman.db` | Database file shared by the app and the MCP server |
-
-```bash
-PROMAN_DB=~/proman-test.db pnpm dev
-```
+| `PROMAN_PROJECTS_ROOT` | `~/Developer` | Folder of repos mounted into the API container |
+| `PROMAN_TZ` | `UTC` (`pnpm start` uses your system's) | Timezone for due dates |
+| `PROMAN_UID` / `PROMAN_GID` | `0` | Linux: run the API as you so files it writes are yours |
+| `PROMAN_WEB_PORT` / `PROMAN_API_PORT` | `4317` / `4318` | Published ports |
 
 ### Updating
 
 ```bash
-git pull && pnpm install
+git pull && docker compose up -d --build
 ```
 
-Restart `pnpm dev`. Your data is kept; new tables are created on startup.
+Your data is kept; the API migrates the database on startup.
 
 ## Connect the MCP server to your agent
 
 > [!NOTE]
 > Optional. Without an agent you can link folders, write docs, create features and slices, and move cards from the app. See **Guide → Using ProMan without an agent**.
 
-Every client launches the same stdio server with Node. First print the absolute path to the launcher, from your ProMan folder:
+ProMan's MCP server runs inside the `api` container and speaks **streamable HTTP** at:
 
-```bash
-echo "$PWD/packages/mcp/bin/proman-mcp.js"
+```text
+http://localhost:4318/mcp
 ```
 
-The examples below use `/path/to/pro-man/packages/mcp/bin/proman-mcp.js`; replace it with your path.
+ProMan must be running (`docker compose ps`). Nothing to install in the agent; just give it the URL.
 
 <details open>
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add proman --scope user -- node /path/to/pro-man/packages/mcp/bin/proman-mcp.js
+claude mcp add --transport http proman --scope user http://localhost:4318/mcp
 ```
 
 `--scope user` makes ProMan available in every repo. Check with `claude mcp list` (or `/mcp` in a session).
@@ -187,16 +190,11 @@ claude mcp add proman --scope user -- node /path/to/pro-man/packages/mcp/bin/pro
 <details>
 <summary><b>OpenAI Codex CLI</b></summary>
 
-```bash
-codex mcp add proman -- node /path/to/pro-man/packages/mcp/bin/proman-mcp.js
-```
-
-Or add it to `~/.codex/config.toml`:
+Add to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.proman]
-command = "node"
-args = ["/path/to/pro-man/packages/mcp/bin/proman-mcp.js"]
+url = "http://localhost:4318/mcp"
 ```
 </details>
 
@@ -204,10 +202,10 @@ args = ["/path/to/pro-man/packages/mcp/bin/proman-mcp.js"]
 <summary><b>Gemini CLI</b></summary>
 
 ```bash
-gemini mcp add --scope user proman node /path/to/pro-man/packages/mcp/bin/proman-mcp.js
+gemini mcp add --transport http --scope user proman http://localhost:4318/mcp
 ```
 
-Or add a `proman` entry under `mcpServers` in `~/.gemini/settings.json` (same JSON as below).
+Or in `~/.gemini/settings.json`: `"mcpServers": { "proman": { "httpUrl": "http://localhost:4318/mcp" } }`.
 </details>
 
 <details>
@@ -218,10 +216,7 @@ Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 ```json
 {
   "mcpServers": {
-    "proman": {
-      "command": "node",
-      "args": ["/path/to/pro-man/packages/mcp/bin/proman-mcp.js"]
-    }
+    "proman": { "url": "http://localhost:4318/mcp" }
   }
 }
 ```
@@ -230,7 +225,11 @@ Add to `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
 <details>
 <summary><b>Antigravity</b></summary>
 
-Agent panel → **…** → **MCP Servers** → **Manage MCP Servers** → **View raw config**, then add the same `proman` entry inside `mcpServers` and refresh.
+Agent panel → **…** → **MCP Servers** → **Manage MCP Servers** → **View raw config**, then add inside `mcpServers`:
+
+```json
+"proman": { "serverUrl": "http://localhost:4318/mcp" }
+```
 </details>
 
 <details>
@@ -241,23 +240,26 @@ Add to `.vscode/mcp.json` in your project:
 ```json
 {
   "servers": {
-    "proman": {
-      "type": "stdio",
-      "command": "node",
-      "args": ["/path/to/pro-man/packages/mcp/bin/proman-mcp.js"]
-    }
+    "proman": { "type": "http", "url": "http://localhost:4318/mcp" }
   }
 }
 ```
 </details>
 
 <details>
-<summary><b>Any other MCP client</b></summary>
+<summary><b>Clients that only support stdio</b></summary>
 
-Use `command: "node"` and `args: ["/path/to/pro-man/packages/mcp/bin/proman-mcp.js"]`. To use a different database, add `"env": { "PROMAN_DB": "/path/to/other.db" }`.
+Run the server inside the container:
+
+```json
+{
+  "command": "docker",
+  "args": ["compose", "-f", "/path/to/pro-man/docker-compose.yml", "exec", "-T", "api", "proman-mcp-stdio"]
+}
+```
 </details>
 
-**Test it.** Ask your agent: *"Call proman_health and show me the result."* You should see `"ok": true` and `"version": "0.4.0"`.
+**Test it.** Ask your agent: *"Call proman_health and show me the result."* You should see `"ok": true` and `"version": "0.5.0"`.
 
 <details>
 <summary>MCP tools (16)</summary>
@@ -397,13 +399,20 @@ Full spec: [skills/proman-mcp/references/docs-convention.md](skills/proman-mcp/r
 ## Development
 
 ```bash
-pnpm dev           # web app on :4317
-pnpm mcp           # run the MCP server directly
-pnpm typecheck     # all packages
-pnpm build         # production build of the web app
+pnpm start         # both containers (web :4317, api :4318)
+pnpm test:api      # backend tests (pytest, in Docker)
+pnpm typecheck     # TypeScript packages
 pnpm demo          # demo projects in your database
-pnpm screenshots   # regenerate guide screenshots (throwaway DB)
+pnpm screenshots   # regenerate guide screenshots (throwaway DB, API in Docker)
 ```
+
+For a hot-reloading UI, run only the API in Docker and the web app locally:
+
+```bash
+docker compose up -d api && pnpm install && pnpm dev
+```
+
+The backend runs without Docker too: `cd backend && uv run proman-api` (Python 3.12+). Interactive API docs are at <http://localhost:4318/api/docs>.
 
 <details>
 <summary><b>Add a dashboard widget</b></summary>
@@ -432,15 +441,16 @@ Project docs for contributors: [PLAN.md](PLAN.md) (plan and progress log) · [DE
 | M7 | Skills: `project-mentor`, `learning-mentor` | ✅ |
 | M8 | Complete user guide | ✅ |
 | M9 | Manual mode (no agent needed) | ✅ |
-| M10 | Polish & integrations: ⌘K palette and UI audit ✅, drizzle-kit migrations, GitHub PR widget | 🟡 in progress |
+| M10 | Polish & integrations: ⌘K palette and UI audit ✅, GitHub PR widget | 🟡 in progress |
+| M11 | Python FastAPI backend, MCP over HTTP, Docker Compose | ✅ |
 
 ## Release
 
 | | |
 |---|---|
-| **Version** | 0.4.0 (reported by `proman_health`) |
+| **Version** | 0.5.0 (reported by `proman_health`) |
 | **Channel** | Pre-release, no tagged releases yet |
-| **Platforms** | Developed and tested on macOS; should run anywhere Node 22 runs |
+| **Platforms** | Developed and tested on macOS with Colima; runs anywhere Docker Compose does |
 | **Changelog** | Progress log in [PLAN.md](PLAN.md) |
 
 ## Developer
@@ -455,5 +465,5 @@ No license has been chosen yet, so all rights are reserved by the author for now
 
 <div align="center">
 <br />
-<sub>Built with Next.js, Drizzle, libSQL and the Model Context Protocol.</sub>
+<sub>Built with Next.js, FastAPI, SQLite and the Model Context Protocol.</sub>
 </div>

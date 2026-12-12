@@ -1,19 +1,23 @@
 {
   "name": "proman",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.5.0",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "scripts": {
+    "start": "PROMAN_TZ=${PROMAN_TZ:-$(readlink /etc/localtime | sed 's#.*/zoneinfo/##')} docker compose up -d --build",
+    "stop": "docker compose down",
+    "logs": "docker compose logs -f",
+    "api": "docker compose up --build api",
     "dev": "pnpm --filter @proman/web dev",
     "build": "pnpm --filter @proman/web build",
-    "mcp": "pnpm --filter @proman/mcp start",
     "typecheck": "pnpm -r typecheck",
+    "test:api": "docker build -q --target test -t proman-api-test backend && docker run --rm proman-api-test",
     "screenshots": "pnpm --filter @proman/screenshots shots",
     "demo": "pnpm --filter @proman/screenshots demo --"
   },
   "devDependencies": {
-    "typescript": "6.0.3",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "typescript": "6.0.3"
   }
 }

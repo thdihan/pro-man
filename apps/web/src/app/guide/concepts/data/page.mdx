@@ -14,19 +14,17 @@ Nothing leaves your computer. There's no account and no server.
 
 ## The database
 
-One SQLite file, by default `~/.proman/proman.db`. The web app and the MCP server both use it, so a change made by your agent shows up in the app on the next page load, and the other way round.
+One SQLite file, by default `~/.proman/proman.db` on your computer. Only the ProMan API opens it: the web app and the MCP server both go through the API, so a change made by your agent shows up in the app on the next page load, and the other way round.
 
-To use a different file, set `PROMAN_DB` for **both** the app and the MCP server:
+In Docker, `~/.proman` is mounted into the `api` container at the same path, so the file stays on your computer and survives rebuilds. When you run the API yourself (see [Install & run](/guide/install#running-without-docker)), set `PROMAN_DB` to use a different file:
 
 ```bash
-PROMAN_DB=~/proman-test.db pnpm dev
+PROMAN_DB=~/proman-test.db uv run proman-api
 ```
-
-For the MCP server, add the same variable to its entry in your agent's MCP config.
 
 ## Upgrades
 
-When a new ProMan version needs a database change, it upgrades the file by itself on startup. If the change affects synced data, it's cleared and the next sync rebuilds it from your repos. Restart `pnpm dev` after updating so the upgrade runs.
+When a new ProMan version needs a database change, it upgrades the file by itself on startup. If the change affects synced data, it's cleared and the next sync rebuilds it from your repos. Restart ProMan after updating (`docker compose up -d --build`) so the upgrade runs.
 
 ## Backups
 

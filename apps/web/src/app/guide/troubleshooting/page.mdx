@@ -4,13 +4,13 @@ export const metadata = { title: "Troubleshooting & FAQ" };
 
 ## The agent and the MCP server
 
-**ProMan's tools don't show up in my agent.** Restart the agent, or reload its window, after adding the server. Check that the path in the config ends in `packages/mcp/bin/proman-mcp.js` and that the file exists. In Claude Code, `claude mcp list` shows whether `proman` is connected. See [Connect your agent](/guide/connect-mcp).
+**ProMan's tools don't show up in my agent.** Check that ProMan is running: `docker compose ps` shows the `api` container as healthy. Then restart the agent, or reload its window, after adding the server. The server address must be `http://localhost:4318/mcp`. In Claude Code, `claude mcp list` shows whether `proman` is connected. See [Connect your agent](/guide/connect-mcp).
 
-**`node: command not found` in the agent's logs.** The agent doesn't see your shell's `PATH`. Put the absolute path to Node in the config instead of `node`; `which node` prints it.
+**The agent says ProMan is not reachable.** The MCP server runs in the `api` container, so ProMan must be running for the agent to use it. Start it with `docker compose up -d`; `docker compose logs api` shows why it stopped if it did.
 
-**The agent says ProMan is not reachable.** The MCP server reads the same database as the app, so it works even when the app isn't running. If `proman_health` fails, the server itself didn't start: check the path above, and look at the agent's MCP logs for the error.
+**"Folder not found" when the agent links a repo.** The API container only sees repos inside `PROMAN_PROJECTS_ROOT` (by default `~/Developer`). Move the repo there, or point `PROMAN_PROJECTS_ROOT` in `.env` at the folder that holds your repos and restart. See [Install & run](/guide/install).
 
-**I updated ProMan, but the agent still sees old tools.** The agent starts the MCP server once and keeps it running. Restart the agent after updating. `proman_health` shows the version it's talking to.
+**I updated ProMan, but the agent still sees old tools.** Rebuild and restart the containers with `docker compose up -d --build`, then restart the agent. `proman_health` shows the version it's talking to.
 
 ## Skills
 
@@ -48,11 +48,13 @@ export const metadata = { title: "Troubleshooting & FAQ" };
 
 **The Copy button doesn't copy.** Some browsers block the clipboard when the page isn't focused. The button then selects the prompt text instead: press <Kbd>⌘</Kbd> + <Kbd>C</Kbd> (or <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd>).
 
-**After updating, pages show errors.** Stop `pnpm dev` and start it again. ProMan updates its database on startup, and a running server keeps the old connection. Your data is kept. See [Install & run](/guide/install#updating).
+**After updating, pages show errors.** Rebuild and restart with `docker compose up -d --build`. ProMan updates its database when the API starts. Your data is kept. See [Install & run](/guide/install#updating).
+
+**A due date says "today" when it's tomorrow (or the other way round).** The app computes due dates in the container's timezone. Start ProMan with `pnpm start`, or set `PROMAN_TZ` in `.env` to your timezone, for example `PROMAN_TZ=Asia/Dhaka`.
 
 ## FAQ
 
-**Does ProMan need the internet?** No. The app, the database and the MCP server all run on your computer.
+**Does ProMan need the internet?** No. The app, the API, the database and the MCP server all run on your computer, in Docker. Only building the images downloads packages.
 
 **Where is my data?** Your docs are in your repos; ProMan's database is `~/.proman/proman.db`. See [Where data lives](/guide/concepts/data).
 

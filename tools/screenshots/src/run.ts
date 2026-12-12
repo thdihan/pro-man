@@ -5,7 +5,9 @@
  *   pnpm screenshots --no-build   # reuse the previous build in apps/web/.next-shots
  *
  * Uses the installed Google Chrome through playwright-core (no browser download).
- * Never touches your real database: everything runs against tools/screenshots/.demo/.
+ * Never touches your real database: a throwaway API container (port 4398) runs against
+ * tools/screenshots/.demo/. Needs Docker. Set PROMAN_SHOTS_API_URL to use an API you started yourself
+ * (with PROMAN_DB pointing at tools/screenshots/.demo/demo.db).
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
@@ -21,8 +23,29 @@ const out = join(webDir, "public/guide/screens");
 const PORT = 4399;
 const BASE = `http://localhost:${PORT}`;
 
-const env = { ...process.env, PROMAN_DB: join(demo, "demo.db"), NEXT_DIST_DIR: ".next-shots", NEXT_TELEMETRY_DISABLED: "1" };
-process.env.PROMAN_DB = env.PROMAN_DB;
+const API_PORT = 4398;
+const API_CONTAINER = "proman-shots-api";
+const apiUrl = process.env.PROMAN_SHOTS_API_URL ?? `http://127.0.0.1:${API_PORT}`;
+const env = { ...process.env, PROMAN_API_URL: apiUrl, NEXT_DIST_DIR: ".next-shots", NEXT_TELEMETRY_DISABLED: "1" };
+process.env.PROMAN_API_URL = apiUrl;
+
+/** Starts a throwaway API container on the demo database (unless PROMAN_SHOTS_API_URL is set). */
+async function startApi(): Promise<() => void> {
+  if (process.env.PROMAN_SHOTS_API_URL) return () => {};
+  const docker = (args: string[], quiet = false) => spawnSync("docker", args, { cwd: repoRoot, stdio: quiet ? "ignore" : "inherit" });
+  docker(["rm", "-f", API_CONTAINER], true);
+  if (docker(["build", "-q", "--target", "runtime", "-t", "proman-api", "backend"]).status !== 0) throw new Error("docker build of the API failed");
+  const r = docker([
+    "run", "-d", "--rm", "--name", API_CONTAINER,
+    "-e", `PROMAN_DB=${join(demo, "demo.db")}`,
+    "-v", `${demo}:${demo}`,
+    "-p", `127.0.0.1:${API_PORT}:4318`,
+    "proman-api",
+  ], true);
+  if (r.status !== 0) throw new Error("could not start the API container (is Docker running?)");
+  await waitFor(`${apiUrl}/api/health`);
+  return () => void docker(["rm", "-f", API_CONTAINER], true);
+}
 
 type Shot = { name: string; path: string; prepare?: (page: Page) => Promise<void>; fullPage?: boolean };
 
@@ -31,24 +54,28 @@ async function main() {
 
   rmSync(demo, { recursive: true, force: true });
   mkdirSync(demo, { recursive: true });
-  const { writeRepos, seedDb } = await import("./seed.ts");
-  writeRepos(demo);
-  const { todoId, recipeId } = await seedDb(demo);
-  console.log("✓ seeded demo data");
-
-  if (build) {
-    console.log("… building web app (.next-shots)");
-    const r = spawnSync("pnpm", ["exec", "next", "build"], { cwd: webDir, env, stdio: "inherit" });
-    if (r.status !== 0) throw new Error("next build failed");
-  }
-
-  const server = spawn("pnpm", ["exec", "next", "start", "-p", String(PORT)], { cwd: webDir, env, stdio: "ignore" });
+  const stopApi = await startApi();
+  let server: ChildProcess | null = null;
   try {
-    await waitForServer();
+    console.log(`✓ API on ${apiUrl}`);
+    const { writeRepos, seedDb } = await import("./seed.ts");
+    writeRepos(demo);
+    const { todoId, recipeId } = await seedDb(demo);
+    console.log("✓ seeded demo data");
+
+    if (build) {
+      console.log("… building web app (.next-shots)");
+      const r = spawnSync("pnpm", ["exec", "next", "build"], { cwd: webDir, env, stdio: "inherit" });
+      if (r.status !== 0) throw new Error("next build failed");
+    }
+
+    server = spawn("pnpm", ["exec", "next", "start", "-p", String(PORT)], { cwd: webDir, env, stdio: "ignore" });
+    await waitFor(BASE);
     console.log(`✓ server on ${BASE}`);
     await capture(shots(todoId, recipeId));
   } finally {
-    stop(server);
+    if (server) stop(server);
+    stopApi();
   }
 }
 
@@ -146,16 +173,16 @@ async function capture(list: Shot[]) {
   }
 }
 
-async function waitForServer() {
+async function waitFor(url: string) {
   for (let i = 0; i < 60; i++) {
     try {
-      if ((await fetch(BASE)).ok) return;
+      if ((await fetch(url)).ok) return;
     } catch {
       /* not up yet */
     }
     await new Promise((r) => setTimeout(r, 500));
   }
-  throw new Error(`server did not start on ${BASE}`);
+  throw new Error(`nothing answered on ${url}`);
 }
 
 function stop(p: ChildProcess) {
