@@ -2,52 +2,65 @@ export const metadata = { title: "Install & run" };
 
 # Install & run
 
-Get ProMan running on your machine. This takes about five minutes.
+Get ProMan running on your machine with Docker. This takes about five minutes, most of it the first image build.
 
 ## What you need
 
 | Requirement | Version | Check with |
 |---|---|---|
-| Node.js | 22 or newer | `node -v` |
-| pnpm | 10 or newer | `pnpm -v` |
+| Docker with Compose | Docker Desktop, OrbStack, Colima, or Docker Engine on Linux | `docker compose version` |
 | Git | any recent version | `git --version` |
-
-If `pnpm` is missing, install it with `npm install -g pnpm`.
+| Node.js and pnpm (optional) | Node 22+, pnpm 10+ | only for the `pnpm start` shortcut, `pnpm demo` and development |
 
 <Callout type="note">
-ProMan runs entirely on your computer. There is no account to create and nothing is sent to a server.
+ProMan runs entirely on your computer. There is no account to create and nothing is sent to a server. Both ports are published on `127.0.0.1` only, so other machines on your network can't reach them.
 </Callout>
+
+ProMan runs as two containers:
+
+| Container | What it does | Address |
+|---|---|---|
+| `web` | The dashboard you use in the browser (Next.js) | [http://localhost:4317](http://localhost:4317) |
+| `api` | The ProMan API and the MCP server your agent talks to (Python, FastAPI) | `http://localhost:4318`, MCP at `/mcp` |
 
 ## Install
 
 <Steps>
   <Step title="Put ProMan in a permanent folder">
 
-  Clone or copy the ProMan repository somewhere it will stay, for example `~/Developer/proman-mcp`. Your AI agent will start the MCP server from this folder, so don't use a temporary location such as Downloads.
+  Clone the ProMan repository somewhere it will stay, for example `~/Developer/pro-man`.
 
   ```bash
   cd ~/Developer
-  git clone <proman-repository-url> proman-mcp
-  cd proman-mcp
+  git clone https://github.com/thdihan/pro-man.git
+  cd pro-man
   ```
 
   </Step>
-  <Step title="Install dependencies">
+  <Step title="Tell ProMan where your repos are">
+
+  ProMan reads and writes `project-docs/` inside your repos, so the API container needs to see them. It mounts one folder, **at the same path as on your computer**, so the paths you and your agent use keep working. The default is `~/Developer`. If your repos live elsewhere, create a `.env` file:
 
   ```bash
-  pnpm install
+  cp .env.example .env
   ```
 
-  <Result>pnpm ends with a line like `Done in 12s`. A few warnings are normal; an error is not (see [Troubleshooting](#troubleshooting) below).</Result>
+  Then set `PROMAN_PROJECTS_ROOT` in it, for example `PROMAN_PROJECTS_ROOT=/Users/you/code`.
+
+  <Callout type="warning" title="Only repos inside this folder can be linked">
+  Linking a repo outside `PROMAN_PROJECTS_ROOT` fails with "Folder not found", because the container can't see it.
+  </Callout>
 
   </Step>
-  <Step title="Start the web app">
+  <Step title="Build and start">
 
   ```bash
-  pnpm dev
+  docker compose up -d --build
   ```
 
-  <Result>The terminal shows `Ready` and a local URL. Leave this terminal open while you use the app.</Result>
+  With Node and pnpm installed, `pnpm start` does the same and also passes your timezone to the app, so due dates like "today" are right. Without pnpm, set `PROMAN_TZ` in `.env` (for example `PROMAN_TZ=Europe/Berlin`).
+
+  <Result>Compose builds two images and prints `Container proman-web-1 Started`. `docker compose ps` shows both containers as `healthy` after a few seconds.</Result>
 
   </Step>
   <Step title="Open the dashboard">
@@ -61,37 +74,30 @@ ProMan runs entirely on your computer. There is no account to create and nothing
   </Step>
 </Steps>
 
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `docker compose up -d --build` (or `pnpm start`) | Start ProMan, rebuilding the images if the code changed |
+| `docker compose down` (or `pnpm stop`) | Stop it. Your data is kept. |
+| `docker compose logs -f` (or `pnpm logs`) | Follow the logs of both containers |
+| `docker compose ps` | Check that both containers are running and healthy |
+
+The containers restart on their own when Docker starts, until you stop them.
+
 ## Where your data lives
 
-ProMan keeps everything in a single SQLite file:
+ProMan keeps everything in a single SQLite file on your computer, mounted into the API container:
 
 ```text
 ~/.proman/proman.db
 ```
 
-The web app and the MCP server both use this file, so a project created by your agent appears in the browser after a refresh, and the other way round. **The MCP server doesn't need the web app to be running**: your agent can create, link and sync projects while the browser is closed.
-
-To use a different file (for example, to keep a test setup apart), set `PROMAN_DB` before starting:
-
-```bash
-PROMAN_DB=~/proman-test.db pnpm dev
-```
+The web app and the MCP server both go through the API, so a project created by your agent appears in the browser after a refresh, and the other way round.
 
 <Callout type="tip" title="Back up">
 Copy `~/.proman/proman.db` to back up your projects. Your docs are already safe in each project's own repo.
 </Callout>
-
-## Running without the dev server
-
-`pnpm dev` is fine for daily use. For a faster, production-style server:
-
-```bash
-pnpm build
-```
-
-```bash
-pnpm --filter @proman/web start
-```
 
 ## Updating
 
@@ -102,17 +108,33 @@ git pull
 ```
 
 ```bash
-pnpm install
+docker compose up -d --build
 ```
 
-Restart `pnpm dev` afterwards. Your database is kept; ProMan creates any new tables it needs on startup.
+Your database is kept; the API upgrades it on startup if a new version needs that.
+
+## Running without Docker
+
+For development, or if you'd rather not use Docker, run the two parts yourself. You need Python 3.12+ and [uv](https://docs.astral.sh/uv/) for the API, plus Node 22+ and pnpm for the web app.
+
+```bash
+cd backend && uv run proman-api
+```
+
+```bash
+pnpm install && pnpm dev
+```
+
+The API listens on `127.0.0.1:4318` and the web app on `4317`. Set `PROMAN_DB` before starting the API to use a different database file, and `PROMAN_API_URL` for the web app if the API runs somewhere else.
 
 ## Troubleshooting
 
-**`pnpm install` reports ignored build scripts.** ProMan allows the one build script it needs (`esbuild`) in `pnpm-workspace.yaml`. If you see this, make sure you're on the latest ProMan version and run `pnpm install` again.
+**`Cannot connect to the Docker daemon`.** Docker isn't running. Start Docker Desktop or OrbStack, or run `colima start`.
 
-**Port 4317 is already in use.** Another copy of ProMan is probably running. Stop it with <Kbd>Ctrl</Kbd> + <Kbd>C</Kbd> in its terminal, or start on another port: `pnpm --filter @proman/web exec next dev -p 4318`.
+**Port 4317 or 4318 is already in use.** Another copy of ProMan is probably running, for example an old `pnpm dev`. Stop it, or pick other ports with `PROMAN_WEB_PORT` and `PROMAN_API_PORT` in `.env`.
 
-**The page shows an error about the database.** Check that `~/.proman/` is writable, or point `PROMAN_DB` at a folder you own.
+**The app says it can't reach the ProMan API.** The `api` container isn't running or isn't healthy yet. Check `docker compose ps` and `docker compose logs api`.
+
+**Files written by ProMan belong to root (Linux).** Set `PROMAN_UID` and `PROMAN_GID` in `.env` to the output of `id -u` and `id -g`, then run `docker compose up -d` again.
 
 Next, [connect your agent](/guide/connect-mcp) so it can use ProMan.

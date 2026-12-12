@@ -1,14 +1,9 @@
 {
   "name": "@proman/core",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
+  "description": "Shared constants, prompts, API types and the typed client for the ProMan API",
   "exports": { ".": "./src/index.ts", "./schema-public": "./src/constants.ts", "./prompts": "./src/prompts.ts" },
-  "scripts": { "typecheck": "tsc -p ." },
-  "dependencies": {
-    "@libsql/client": "^0.18.0",
-    "drizzle-orm": "^0.45.4",
-    "gray-matter": "^4.0.3",
-    "nanoid": "^6.0.2"
-  }
+  "scripts": { "typecheck": "tsc -p ." }
 }

@@ -1,0 +1,41 @@
+# ProMan: web app (http://localhost:4317) + API and MCP server (http://localhost:4318, MCP at /mcp).
+#
+#   docker compose up -d --build
+#
+# The API reads and writes project-docs/ in your repos by absolute path, so your projects folder is
+# mounted at the SAME path inside the container. Repos outside PROMAN_PROJECTS_ROOT can't be linked.
+# Both ports are published on 127.0.0.1 only: the API can write files in the mounted folders.
+name: proman
+
+services:
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    image: proman-api:0.5.0
+    environment:
+      PROMAN_DB: ${HOME}/.proman/proman.db
+    volumes:
+      - ${HOME}/.proman:${HOME}/.proman
+      - ${PROMAN_PROJECTS_ROOT:-${HOME}/Developer}:${PROMAN_PROJECTS_ROOT:-${HOME}/Developer}
+    # On Linux, set PROMAN_UID/PROMAN_GID (id -u / id -g) so files written in your repos are yours.
+    user: "${PROMAN_UID:-0}:${PROMAN_GID:-0}"
+    ports:
+      - "127.0.0.1:${PROMAN_API_PORT:-4318}:4318"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: proman-web:0.5.0
+    environment:
+      PROMAN_API_URL: http://api:4318
+      # Due dates ("today", "in 3d") are computed on the server: use your timezone, not the container's UTC.
+      TZ: ${PROMAN_TZ:-UTC}
+    ports:
+      - "127.0.0.1:${PROMAN_WEB_PORT:-4317}:4317"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
